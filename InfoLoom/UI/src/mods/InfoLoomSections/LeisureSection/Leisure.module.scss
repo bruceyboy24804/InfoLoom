@@ -33,6 +33,10 @@
 }
 
 .headlineMain {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
   font-size: 140%;
   line-height: 1.25;
 }
@@ -40,6 +44,11 @@
 .headlineNumber {
   color: #f0626c;
   font-weight: bold;
+  margin-right: 8rem;
+}
+
+.headlineText {
+  flex-shrink: 1;
 }
 
 .headlineSub {

@@ -68,8 +68,10 @@ const Headline: FC<HeadlineProps> = ({ summary }) => {
   return (
     <div className={styles.headline}>
       <div className={styles.headlineMain}>
-        <span className={styles.headlineNumber}>{percent}%</span>{' '}
-        {text(translate, keyOf('HeadlineRest'), 'of citizens are running low on leisure')}
+        <span className={styles.headlineNumber}>{percent}%</span>
+        <span className={styles.headlineText}>
+          {text(translate, keyOf('HeadlineRest'), 'of citizens are running low on leisure')}
+        </span>
       </div>
       <div className={styles.headlineSub}>
         {`${text(translate, keyOf('About'), 'About')} ${formatNumber(summary.inZone)} ${text(translate, keyOf('Of'), 'of')} ${formatNumber(summary.total)} ${text(translate, keyOf('Citizens'), 'citizens')}. ${text(translate, keyOf('LeisureIs'), 'Leisure is')} ${text(translate, keyOf(word.key), word.fallback)} ${text(translate, keyOf('AverageHappiness'), 'average happiness')}.`}
