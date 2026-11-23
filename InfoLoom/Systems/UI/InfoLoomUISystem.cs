@@ -13,6 +13,8 @@ using InfoLoomTwo.Systems;
 using InfoLoomTwo.Domain.DataDomain.Enums;
 using InfoLoomTwo.Systems.CommercialSystems.CommercialDemandData;
 using InfoLoomTwo.Systems.DemographicsData;
+using InfoLoomTwo.Systems.DistrictOverviewData;
+using InfoLoomTwo.Systems.LeisureData;
 using InfoLoomTwo.Systems.IndustrialSystems.IndustrialDemandData;
 using InfoLoomTwo.Systems.ResidentialData;
 using InfoLoomTwo.Systems.WorkforceData;
@@ -50,6 +52,8 @@ namespace InfoLoomTwo.Systems.UI
         private const string CommercialCompanyDebugOpen = "CommercialCompanyDebugOpen";
         private const string IndustrialCompanyDebugOpen = "IndustrialCompanyDebugOpen";
         private const string EffectsOpen = "EffectsOpen";
+        private const string LeisureOpen = "LeisureOpen";
+        private const string DistrictOverviewOpen = "DistrictOverviewOpen";
         public static Entity CityWide { get; } = Entity.Null;
         public Entity selectedDistrict { get; set; } = CityWide;
         private EntityQuery m_DistrictQuery;
@@ -76,8 +80,18 @@ namespace InfoLoomTwo.Systems.UI
         private ResidentialSystem m_ResidentialSystem;
         private WorkforceSystem m_WorkforceSystem;
         private WorkplacesSystem m_WorkplacesSystem;
+        private LeisureDataSystem m_LeisureSystem;
+        private DistrictOverviewSystem m_DistrictOverviewSystem;
 
         //Bindings
+        //LeisureUI
+        private ValueBinding<bool> _leisureVisibleBinding;
+        private ValueBindingHelper<int[]> m_LeisureBinding;
+
+        //DistrictOverviewUI
+        private ValueBinding<bool> _districtOverviewVisibleBinding;
+        private ValueBindingHelper<int[]> m_DistrictOverviewBinding;
+        private ValueBindingHelper<string[]> m_DistrictOverviewNamesBinding;
         //BuildingDemandUI
         private ValueBindingHelper<int[]> m_uiBuildingDemand;
 
@@ -177,6 +191,8 @@ namespace InfoLoomTwo.Systems.UI
             m_ResidentialSystem = World.GetOrCreateSystemManaged<ResidentialSystem>();
             m_WorkforceSystem = World.GetOrCreateSystemManaged<WorkforceSystem>();
             m_WorkplacesSystem = World.GetOrCreateSystemManaged<WorkplacesSystem>();
+            m_LeisureSystem = World.GetOrCreateSystemManaged<LeisureDataSystem>();
+            m_DistrictOverviewSystem = World.GetOrCreateSystemManaged<DistrictOverviewSystem>();
 
             _DistrictInfos = new DistrictInfos();
 
@@ -249,6 +265,17 @@ namespace InfoLoomTwo.Systems.UI
             AddBinding(_effectsVisibleBinding);
             AddBinding(new TriggerBinding<bool>(ModID, EffectsOpen, SetEffectsVisibility));
             CreateBinding("showButton", () => Mod.setting.showEffectsButton);
+
+            _leisureVisibleBinding = new ValueBinding<bool>(ModID, LeisureOpen, false);
+            AddBinding(_leisureVisibleBinding);
+            AddBinding(new TriggerBinding<bool>(ModID, LeisureOpen, SetLeisureVisibility));
+            m_LeisureBinding = CreateBinding("LeisureData", new int[LeisureDataSystem.ResultsLength]);
+
+            _districtOverviewVisibleBinding = new ValueBinding<bool>(ModID, DistrictOverviewOpen, false);
+            AddBinding(_districtOverviewVisibleBinding);
+            AddBinding(new TriggerBinding<bool>(ModID, DistrictOverviewOpen, SetDistrictOverviewVisibility));
+            m_DistrictOverviewBinding = CreateBinding("DistrictOverviewData", new int[DistrictOverviewSystem.Stride]);
+            m_DistrictOverviewNamesBinding = CreateBinding("DistrictOverviewNames", new string[0]);
 
             positionXBinding = CreateBinding("LoadPositionX", 0f);
             positionYBinding = CreateBinding("LoadPositionY", 0f);
@@ -392,7 +419,42 @@ namespace InfoLoomTwo.Systems.UI
             }
 
 
+            if (_leisureVisibleBinding.value)
+            {
+                m_LeisureBinding.Value = m_LeisureSystem.m_Results.ToArray();
+                m_LeisureSystem.IsPanelVisible = true;
+            }
+
+            if (_districtOverviewVisibleBinding.value)
+            {
+                m_DistrictOverviewBinding.Value = m_DistrictOverviewSystem.m_Results.ToArray();
+                m_DistrictOverviewSystem.IsPanelVisible = true;
+            }
+
             base.OnUpdate();
+        }
+
+        private void SetLeisureVisibility(bool open)
+        {
+            _leisureVisibleBinding.Update(open);
+            m_LeisureSystem.IsPanelVisible = open;
+            if (open)
+            {
+                m_LeisureSystem.SetSelectedDistrict(selectedDistrict);
+                m_LeisureSystem.Recalculate();
+                m_LeisureBinding.Value = m_LeisureSystem.m_Results.ToArray();
+            }
+        }
+
+        private void SetDistrictOverviewVisibility(bool open)
+        {
+            _districtOverviewVisibleBinding.Update(open);
+            m_DistrictOverviewSystem.IsPanelVisible = open;
+            if (open)
+            {
+                m_DistrictOverviewSystem.Recalculate();
+                m_DistrictOverviewBinding.Value = m_DistrictOverviewSystem.m_Results.ToArray();
+            }
         }
 
         private void SetInfoLoomMenuVisibility(bool open)
@@ -609,6 +671,19 @@ namespace InfoLoomTwo.Systems.UI
             {
                 _DistrictInfos = districtInfos;
                 m_DistrictInfos.Update();
+
+                // Row 0 of the district overview is the whole city; the rest follow the selector order.
+                var overviewDistricts = new Entity[districtInfos.Count - 1];
+                var overviewNames = new string[districtInfos.Count];
+                overviewNames[0] = districtInfos[0].name;
+                for (var i = 1; i < districtInfos.Count; i++)
+                {
+                    overviewDistricts[i - 1] = districtInfos[i].entity;
+                    overviewNames[i] = districtInfos[i].name;
+                }
+
+                m_DistrictOverviewSystem.SetDistricts(overviewDistricts);
+                m_DistrictOverviewNamesBinding.Value = overviewNames;
             }
 
             districtEntities.Dispose();
@@ -634,6 +709,12 @@ namespace InfoLoomTwo.Systems.UI
                     m_TotalsBinding.Value = demographics.m_Totals.ToArray();
                     m_OldCitizenBinding.Update();
                 }
+            }
+
+            if (_leisureVisibleBinding.value)
+            {
+                m_LeisureSystem.SetSelectedDistrict(newDistrict);
+                m_LeisureBinding.Value = m_LeisureSystem.m_Results.ToArray();
             }
 
             if (_wFPVBinding.value)

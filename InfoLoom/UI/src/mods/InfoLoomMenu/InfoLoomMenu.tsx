@@ -7,6 +7,8 @@ import styles from './InfoLoomMenu.module.scss';
 import Demographics from 'mods/InfoLoomSections/DemographicsSection/Demographics';
 import Workforce from 'mods/InfoLoomSections/WorkforceSection/Workforce';
 import Workplaces from 'mods/InfoLoomSections/WorkplacesSection/Workplaces';
+import Leisure from 'mods/InfoLoomSections/LeisureSection/Leisure';
+import DistrictOverview from 'mods/InfoLoomSections/DistrictOverviewSection/DistrictOverview';
 import Demand from 'mods/InfoLoomSections/DemandSection/Demand';
 import AllEffects from 'mods/InfoLoomSections/EffectsSection/AllEffects';
 import TradeCost from 'mods/InfoLoomSections/TradeCostSection/TradeCost';
@@ -19,6 +21,25 @@ import SankeyMenuButton from './SankeyMenu/SankeyMenu';
 import { Entity } from 'cs2/utils';
 import mod from 'mod.json';
 import { Localekeys } from 'mods/locale';
+import { Translate } from 'mods/domain/panelText';
+type NameResolver = (translate: Translate) => string | null;
+
+/** Button label for each section key; a key with no entry shows its own name. */
+const DISPLAY_NAMES: Readonly<Record<string, NameResolver>> = {
+  Demographics: translate => translate(Localekeys.Demographics, 'Demographics'),
+  Workforce: translate => translate(Localekeys.Workforce, 'Workforce'),
+  Workplaces: translate => translate(Localekeys.Workplaces, 'Workplaces'),
+  Leisure: translate => translate('InfoLoomTwo.Menu[Leisure]', 'Leisure'),
+  'District Overview': translate => translate('InfoLoomTwo.Menu[DistrictOverview]', 'Districts'),
+  'Residential Menu': translate => translate(Localekeys.MenuResidential, 'Residential Menu'),
+  Demand: translate => translate(Localekeys.Demand, 'Demand'),
+  'Industrial Menu': translate => translate(Localekeys.MenuIndustrial, 'Industrial Menu'),
+  'Trade Cost': translate => translate(Localekeys.TradeCosts, 'Trade Costs'),
+  'Commercial Menu': translate => translate(Localekeys.MenuCommercial, 'Commercial Menu'),
+  'Sankey Menu': translate => translate(Localekeys.MenuSankey, 'Sankey Menu'),
+  Effects: () => 'Effects',
+};
+
 interface SectionItem {
   component: JSX.Element;
   isOpen: boolean;
@@ -40,6 +61,8 @@ function InfoLoomButton(): JSX.Element {
   const demographicsOpen = useValue(bindings.DemographicsOpen);
   const workforceOpen = useValue(bindings.WorkforceOpen);
   const workplacesOpen = useValue(bindings.WorkplacesOpen);
+  const leisureOpen = useValue(bindings.LeisureOpen);
+  const districtOverviewOpen = useValue(bindings.DistrictOverviewOpen);
   const residentialMenuOpen = useValue(bindings.ResidentialMenuOpen);
   const buildingDemandOpen = useValue(bindings.BuildingDemandOpen);
   const industrialMenuOpen = useValue(bindings.IndustrialMenuOpen);
@@ -67,6 +90,18 @@ function InfoLoomButton(): JSX.Element {
         component: <Workplaces />,
         isOpen: workplacesOpen,
         toggle: bindings.SetWorkplacesOpen,
+        displayName: null, // Will be set at render time
+      },
+      Leisure: {
+        component: <Leisure />,
+        isOpen: leisureOpen,
+        toggle: bindings.SetLeisureOpen,
+        displayName: null, // Will be set at render time
+      },
+      'District Overview': {
+        component: <DistrictOverview />,
+        isOpen: districtOverviewOpen,
+        toggle: bindings.SetDistrictOverviewOpen,
         displayName: null, // Will be set at render time
       },
       'Residential Menu': {
@@ -124,6 +159,8 @@ function InfoLoomButton(): JSX.Element {
       demographicsOpen,
       workforceOpen,
       workplacesOpen,
+      leisureOpen,
+      districtOverviewOpen,
       residentialMenuOpen,
       buildingDemandOpen,
       industrialMenuOpen,
@@ -199,41 +236,8 @@ function InfoLoomButton(): JSX.Element {
           <div className={styles.buttonRow}>
             {Object.keys(sections).map(name => {
               // Get translated display name at render time
-              let displayName: string | null;
-              switch (name) {
-                case 'Demographics':
-                  displayName = translate(Localekeys.Demographics, 'Demographics');
-                  break;
-                case 'Workforce':
-                  displayName = translate(Localekeys.Workforce, 'Workforce');
-                  break;
-                case 'Workplaces':
-                  displayName = translate(Localekeys.Workplaces, 'Workplaces');
-                  break;
-                case 'Residential Menu':
-                  displayName = translate(Localekeys.MenuResidential, 'Residential Menu');
-                  break;
-                case 'Demand':
-                  displayName = translate(Localekeys.Demand, 'Demand');
-                  break;
-                case 'Industrial Menu':
-                  displayName = translate(Localekeys.MenuIndustrial, 'Industrial Menu');
-                  break;
-                case 'Trade Cost':
-                  displayName = translate(Localekeys.TradeCosts, 'Trade Costs');
-                  break;
-                case 'Commercial Menu':
-                  displayName = translate(Localekeys.MenuCommercial, 'Commercial Menu');
-                  break;
-                case 'Sankey Menu':
-                  displayName = translate(Localekeys.MenuSankey, 'Sankey Menu');
-                  break;
-                case 'Effects':
-                  displayName = 'Effects';
-                  break;
-                default:
-                  displayName = name;
-              }
+              const resolveName = DISPLAY_NAMES[name];
+              const displayName: string | null = resolveName ? resolveName(translate) : name;
 
               return (
                 <Button

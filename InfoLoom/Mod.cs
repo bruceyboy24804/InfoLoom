@@ -8,6 +8,8 @@ using InfoLoomTwo.Systems.ResidentialData;
 using InfoLoomTwo.Systems.CommercialSystems.CommercialCompanyDebugData;
 using InfoLoomTwo.Systems.CommercialSystems.CommercialDemandData;
 using InfoLoomTwo.Systems.DemographicsData;
+using InfoLoomTwo.Systems.DistrictOverviewData;
+using InfoLoomTwo.Systems.LeisureData;
 using InfoLoomTwo.Systems.IndustrialSystems.IndustrialCompanyData;
 using InfoLoomTwo.Systems.IndustrialSystems.IndustrialDemandData;
 using InfoLoomTwo.Systems.WorkforceData;
@@ -49,6 +51,8 @@ namespace InfoLoomTwo
             updateSystem.UpdateAt<Demographics>(SystemUpdatePhase.GameSimulation);
             updateSystem.UpdateAt<WorkforceSystem>(SystemUpdatePhase.GameSimulation);
             updateSystem.UpdateAt<WorkplacesSystem>(SystemUpdatePhase.GameSimulation);
+            updateSystem.UpdateAt<LeisureDataSystem>(SystemUpdatePhase.GameSimulation);
+            updateSystem.UpdateAt<DistrictOverviewSystem>(SystemUpdatePhase.GameSimulation);
             updateSystem.UpdateAt<ResidentialSystem>(SystemUpdatePhase.GameSimulation);
             updateSystem.UpdateAt<CommercialSystem>(SystemUpdatePhase.UIUpdate);
             updateSystem.UpdateAt<IndustrialSystem>(SystemUpdatePhase.GameSimulation);

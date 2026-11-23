@@ -74,6 +74,15 @@ export const IndustrialCompanyDebugData = new OneWayBinding<IndustrialCompanyDeb
 export const ResidentialData = new OneWayBinding<number[]>('ResidentialData', []);
 export const TradeCostsData = new OneWayBinding<ResourceTradeCost[]>('TradeCostsData', []);
 
+// Leisure panel and district overview panel. Open state is a raw ValueBinding, data goes through CreateBinding.
+export const LeisureOpen = bindValue<boolean>(mod.id, 'LeisureOpen', false);
+export const SetLeisureOpen = (open: boolean) => trigger(mod.id, 'LeisureOpen', open);
+export const LeisureData = new OneWayBinding<number[]>('LeisureData', []);
+export const DistrictOverviewOpen = bindValue<boolean>(mod.id, 'DistrictOverviewOpen', false);
+export const SetDistrictOverviewOpen = (open: boolean) => trigger(mod.id, 'DistrictOverviewOpen', open);
+export const DistrictOverviewData = new OneWayBinding<number[]>('DistrictOverviewData', []);
+export const DistrictOverviewNames = new OneWayBinding<string[]>('DistrictOverviewNames', []);
+
 export const WorkforceData = new OneWayBinding<workforceInfo[]>('WorkforceData', []);
 export const WorkplacesData = new OneWayBinding<workplacesInfo[]>('WorkplacesData', []);
 
