@@ -79,7 +79,6 @@ export const SatisfactionChart: FC<{ readonly summary: LeisureSummary }> = ({ su
     const axisY = plot.bottom + viewport.rem(AXIS_ROW_REM);
     return (
       <>
-        <rect className={styles.well} x={0} y={0} width={viewport.size.width} height={viewport.size.height} />
         {summary.bins.map((count, bin) => {
           const barHeight = Math.max((count / tallest) * plot.height, viewport.rem(MIN_BAR_REM));
           return (
@@ -227,7 +226,6 @@ export const DetailGrid: FC<{ readonly summary: LeisureSummary; readonly data: r
     const gap = viewport.rem(CELL_GAP_REM);
     return (
       <>
-        <rect className={styles.well} x={0} y={0} width={viewport.size.width} height={viewport.size.height} />
         {rows.map((quality, row) => (
           <text
             key={`q${quality}`}
