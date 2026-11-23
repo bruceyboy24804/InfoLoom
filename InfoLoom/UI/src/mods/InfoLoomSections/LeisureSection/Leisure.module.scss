@@ -20,6 +20,11 @@
   flex-direction: column;
 }
 
+// Same cap the Demographics panel uses, so an opened detail grid scrolls instead of growing the panel.
+.scrollable {
+  max-height: calc(100vh - 250px);
+}
+
 .toggleContainer {
   display: flex;
   justify-content: space-between;
@@ -199,7 +204,7 @@
 .cell {
   position: relative;
   flex: 1;
-  height: 22rem;
+  height: 13rem;
   box-sizing: border-box;
   border: 1rem solid rgba(255, 255, 255, 0.06);
 }

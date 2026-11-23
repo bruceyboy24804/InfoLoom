@@ -1,7 +1,7 @@
 import React, { FC } from 'react';
 import { useValue } from 'cs2/api';
 import { useLocalization } from 'cs2/l10n';
-import { DraggablePanelProps, Panel, PanelFoldout, Tooltip } from 'cs2/ui';
+import { DraggablePanelProps, Panel, PanelFoldout, Scrollable, Tooltip } from 'cs2/ui';
 import classNames from 'classnames';
 import { InfoRowTheme, LeisureData } from 'mods/bindings';
 import { DistrictSelector } from 'mods/InfoloomInfoviewContents/DistrictSelector/districtSelector';
@@ -226,6 +226,7 @@ const Leisure: FC<DraggablePanelProps> = ({ onClose }) => {
         <div className={styles.toggleContainer}>
           <DistrictSelector />
         </div>
+        <Scrollable vertical smooth className={styles.scrollable}>
         {summary ? (
           <>
             <Headline summary={summary} />
@@ -244,6 +245,7 @@ const Leisure: FC<DraggablePanelProps> = ({ onClose }) => {
         ) : (
           <div className={styles.empty}>{text(translate, keyOf('Empty'), 'No citizens to show yet.')}</div>
         )}
+        </Scrollable>
       </div>
     </Panel>
   );
