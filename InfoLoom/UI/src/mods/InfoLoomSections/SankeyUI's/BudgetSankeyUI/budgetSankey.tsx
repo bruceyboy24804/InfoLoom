@@ -3,10 +3,8 @@ import { bindLocalValue, bindValue, useValue } from 'cs2/api';
 import { BudgetItem } from 'cs2/bindings';
 import { DraggablePanelProps, Panel } from 'cs2/ui';
 import { Chart } from 'chart.js';
-import { SankeyController, Flow } from 'chartjs-chart-sankey';
+import '../sankeySetup';
 import styles from './budgetSankey.module.scss';
-
-Chart.register(SankeyController, Flow);
 
 // ── Game bindings (from the vanilla BudgetUISystem) ──────────────────────────
 const totalIncome$ = bindValue<number>('budget', 'totalIncome', 0);
