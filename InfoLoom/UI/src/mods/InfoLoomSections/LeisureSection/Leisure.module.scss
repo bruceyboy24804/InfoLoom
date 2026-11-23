@@ -199,39 +199,74 @@
 .gridRow {
   display: flex;
   flex-direction: row;
+  align-items: center;
 }
 
-.cell {
-  position: relative;
-  flex: 1;
-  height: 13rem;
+.rowLabel {
+  width: 22rem;
+  flex-shrink: 0;
+  padding-right: 6rem;
   box-sizing: border-box;
-  border: 1rem solid rgba(255, 255, 255, 0.06);
+  text-align: right;
+  font-size: var(--fontSizeS);
+  opacity: 0.7;
+}
+
+.countLabel {
+  flex: 1;
+  text-align: center;
+  font-size: var(--fontSizeS);
+  opacity: 0.7;
+}
+
+// Cells sit apart by padding, and the red tint marks the "looking for leisure" cells, so there are no
+// outline strokes whose corners could leave stray marks.
+.cell {
+  flex: 1;
+  height: 26rem;
+  padding: 1.5rem;
+  box-sizing: border-box;
 }
 
 .cellFill {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 3rem;
   background-color: var(--accentColorNormal);
 }
 
-.edgeLeft {
-  border-left: 2rem solid #f0626c;
+.cellZone {
+  background-color: #f0626c;
 }
 
-.edgeRight {
-  border-right: 2rem solid #f0626c;
+.notice {
+  margin: 4rem 15rem 8rem 15rem;
+  padding: 6rem 10rem;
+  font-size: var(--fontSizeS);
+  background-color: rgba(0, 0, 0, 0.15);
+  border-radius: 4rem;
 }
 
-.edgeTop {
-  border-top: 2rem solid #f0626c;
+.keyRow {
+  display: flex;
+  flex-direction: row;
+  margin: 8rem 15rem 0 15rem;
+  font-size: var(--fontSizeS);
 }
 
-.edgeBottom {
-  border-bottom: 2rem solid #f0626c;
+.keyItem {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  margin-right: 18rem;
+}
+
+.keySwatch {
+  width: 1.2em;
+  height: 1.2em;
+  border-radius: 4rem;
+  margin-right: 0.5em;
+  background-color: var(--accentColorNormal);
 }
 
 .gridAxis {

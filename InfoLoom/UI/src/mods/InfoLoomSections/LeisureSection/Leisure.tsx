@@ -7,7 +7,6 @@ import { InfoRowTheme, LeisureData } from 'mods/bindings';
 import { DistrictSelector } from 'mods/InfoloomInfoviewContents/DistrictSelector/districtSelector';
 import {
   BAND_COLORS,
-  HISTOGRAM_BINS,
   LEISURE_GRID_SIDE,
   LeisureSummary,
   MAX_WELLBEING,
@@ -150,20 +149,25 @@ const Bands: FC<HeadlineProps> = ({ summary }) => {
   );
 };
 
-const NEIGHBOURS: readonly { readonly edge: string; readonly counter: number; readonly quality: number }[] = [
-  { edge: styles.edgeLeft, counter: -1, quality: 0 },
-  { edge: styles.edgeRight, counter: 1, quality: 0 },
-  { edge: styles.edgeTop, counter: 0, quality: 1 },
-  { edge: styles.edgeBottom, counter: 0, quality: -1 },
-];
-
-const isOnGrid = (value: number): boolean => value >= 0 && value < LEISURE_GRID_SIDE;
+const TOP_ROW = LEISURE_GRID_SIDE - 1;
+const ROW_PADDING = 1; // empty quality rows kept above and below the occupied ones
+const MIN_ROWS = 5;
+const HALF = 2;
 
 const DetailGrid: FC<{ readonly summary: LeisureSummary; readonly data: readonly number[] }> = ({ summary, data }) => {
   const { translate } = useLocalization();
   const cells = gridCells(data);
   const tallest = Math.max(...cells.map(cell => cell.citizens), 1);
-  const rows = range(LEISURE_GRID_SIDE).reverse();
+  // Only the quality rows where citizens are (plus a little margin) are drawn: when nearly everyone
+  // shares one quality, the other fifteen rows would be empty space.
+  const occupied = cells.filter(cell => cell.citizens > 0).map(cell => cell.quality);
+  const lowQuality = occupied.length > 0 ? Math.min(...occupied) : 0;
+  const highQuality = occupied.length > 0 ? Math.max(...occupied) : TOP_ROW;
+  const missing = Math.max(0, MIN_ROWS - (highQuality - lowQuality + 1 + HALF * ROW_PADDING));
+  const bottom = Math.max(0, lowQuality - ROW_PADDING - Math.ceil(missing / HALF));
+  const top = Math.min(TOP_ROW, highQuality + ROW_PADDING + Math.floor(missing / HALF));
+  const rows = range(top - bottom + 1).map(index => top - index);
+  const uniform = occupied.length > 0 && lowQuality === highQuality;
   return (
     <div>
       <div className={styles.detailHelp}>
@@ -173,37 +177,54 @@ const DetailGrid: FC<{ readonly summary: LeisureSummary; readonly data: readonly
           'Each square is a group of citizens. Left to right: how recently they enjoyed leisure. Bottom to top: how good that leisure was. Brighter squares have more citizens.'
         )}
       </div>
+      {uniform && (
+        <div className={styles.notice}>
+          {`${text(translate, keyOf('QualityUniformA'), 'Every citizen currently has the same leisure quality:')} ${lowQuality}. ${text(translate, keyOf('QualityUniformB'), 'It changes as citizens visit leisure places.')}`}
+        </div>
+      )}
       <div className={styles.grid}>
         {rows.map(quality => (
           <div key={quality} className={styles.gridRow}>
+            <div className={styles.rowLabel}>{quality}</div>
             {range(LEISURE_GRID_SIDE).map(counter => {
               const citizens = cells[quality * LEISURE_GRID_SIDE + counter].citizens;
               const inZone = inSeekZone(counter, quality, summary);
-              const edges = NEIGHBOURS.filter(
-                neighbour =>
-                  inZone &&
-                  (!isOnGrid(counter + neighbour.counter) ||
-                    !isOnGrid(quality + neighbour.quality) ||
-                    !inSeekZone(counter + neighbour.counter, quality + neighbour.quality, summary))
-              ).map(neighbour => neighbour.edge);
               const opacity = CELL_MIN_OPACITY + (1 - CELL_MIN_OPACITY) * Math.pow(citizens / tallest, CELL_CONTRAST);
               return (
                 <Tooltip
                   key={counter}
                   tooltip={`${formatNumber(citizens)} ${text(translate, keyOf('Citizens'), 'citizens')} (${asPercent(citizens, summary.total)}%) · ${inZone ? text(translate, keyOf('CellLooking'), 'Running low, looking for leisure') : text(translate, keyOf('CellNotLooking'), 'Not looking for leisure right now')}`}
                 >
-                  <div className={classNames(styles.cell, edges)}>
-                    <div className={styles.cellFill} style={{ opacity }} />
+                  <div className={styles.cell}>
+                    <div className={classNames(styles.cellFill, inZone && styles.cellZone)} style={{ opacity }} />
                   </div>
                 </Tooltip>
               );
             })}
           </div>
         ))}
+        <div className={styles.gridRow}>
+          <div className={styles.rowLabel} />
+          {range(LEISURE_GRID_SIDE).map(counter => (
+            <div key={counter} className={styles.countLabel}>
+              {counter}
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className={styles.keyRow}>
+        <div className={styles.keyItem}>
+          <div className={classNames(styles.keySwatch, styles.cellZone)} />
+          {text(translate, keyOf('LookingForLeisure'), 'Looking for leisure')}
+        </div>
+        <div className={styles.keyItem}>
+          <div className={styles.keySwatch} />
+          {text(translate, keyOf('KeyNotLooking'), 'Not looking')}
+        </div>
       </div>
       <div className={styles.gridAxis}>
-        <span>{text(translate, keyOf('GridAxisX'), 'Needs leisure now → just enjoyed leisure')}</span>
-        <span>{text(translate, keyOf('GridAxisY'), 'Quality of leisure so far: poor ↑ good')}</span>
+        <span>{text(translate, keyOf('GridAxisX'), 'Across: needs leisure now → just enjoyed leisure (0 to 15)')}</span>
+        <span>{text(translate, keyOf('GridAxisY'), 'Down the side: quality of leisure so far. Only rows near where citizens are are shown.')}</span>
       </div>
     </div>
   );
