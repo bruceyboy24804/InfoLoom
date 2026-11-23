@@ -143,10 +143,8 @@ export const SatisfactionChart: FC<{ readonly summary: LeisureSummary }> = ({ su
 // ---- Detail grid ----------------------------------------------------------------------------------
 
 const TOP_ROW = LEISURE_GRID_SIDE - 1;
-const ROW_PADDING = 1; // empty quality rows kept above and below the occupied ones
-const MIN_ROWS = 5;
 const ROW_LABEL_REM = 26;
-const CELL_HEIGHT_REM = 24;
+const CELL_HEIGHT_REM = 17;
 const GRID_TOP_REM = 6;
 const GRID_AXIS_REM = 24;
 const CELL_GAP_REM = 1.5;
@@ -185,16 +183,11 @@ export const DetailGrid: FC<{ readonly summary: LeisureSummary; readonly data: r
   const cells = gridCells(data);
   const tallest = Math.max(...cells.map(cell => cell.citizens), 1);
 
-  // Only the quality rows where citizens are (plus a little margin) are drawn: when nearly everyone
-  // shares one quality, the other fifteen rows would be empty space.
+  // The whole 16 x 16 grid, highest quality at the top.
+  const rows = range(LEISURE_GRID_SIDE).map(index => TOP_ROW - index);
   const occupied = cells.filter(cell => cell.citizens > 0).map(cell => cell.quality);
   const lowQuality = occupied.length > 0 ? Math.min(...occupied) : 0;
-  const highQuality = occupied.length > 0 ? Math.max(...occupied) : TOP_ROW;
-  const missing = Math.max(0, MIN_ROWS - (highQuality - lowQuality + 1 + HALF * ROW_PADDING));
-  const bottom = Math.max(0, lowQuality - ROW_PADDING - Math.ceil(missing / HALF));
-  const top = Math.min(TOP_ROW, highQuality + ROW_PADDING + Math.floor(missing / HALF));
-  const rows = range(top - bottom + 1).map(index => top - index);
-  const uniform = occupied.length > 0 && lowQuality === highQuality;
+  const uniform = occupied.length > 0 && lowQuality === Math.max(...occupied);
   const heightRem = rows.length * CELL_HEIGHT_REM + GRID_TOP_REM + GRID_AXIS_REM;
 
   const citizensAt = (counter: number, quality: number): number => cells[quality * LEISURE_GRID_SIDE + counter].citizens;
@@ -333,7 +326,7 @@ export const DetailGrid: FC<{ readonly summary: LeisureSummary; readonly data: r
       </div>
       <div className={styles.gridAxis}>
         <span>{text(translate, leisureKey('GridAxisX'), 'Across: needs leisure now → just enjoyed leisure (0 to 15)')}</span>
-        <span>{text(translate, leisureKey('GridAxisY'), 'Down the side: quality of leisure so far. Only rows near where citizens are are shown.')}</span>
+        <span>{text(translate, leisureKey('GridAxisY'), 'Down the side: quality of leisure so far (0 to 15)')}</span>
       </div>
     </div>
   );

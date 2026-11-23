@@ -38,7 +38,7 @@
 	"InfoLoomTwo.LeisurePanel[CellLooking]": "Running low, looking for leisure",
 	"InfoLoomTwo.LeisurePanel[CellNotLooking]": "Not looking for leisure right now",
 	"InfoLoomTwo.LeisurePanel[GridAxisX]": "Across: needs leisure now → just enjoyed leisure (0 to 15)",
-	"InfoLoomTwo.LeisurePanel[GridAxisY]": "Down the side: quality of leisure so far. Only rows near where citizens are are shown.",
+	"InfoLoomTwo.LeisurePanel[GridAxisY]": "Down the side: quality of leisure so far (0 to 15)",
 	"InfoLoomTwo.LeisurePanel[KeyNotLooking]": "Not looking",
 	"InfoLoomTwo.LeisurePanel[QualityUniformA]": "Every citizen currently has the same leisure quality:",
 	"InfoLoomTwo.LeisurePanel[QualityUniformB]": "It changes as citizens visit leisure places.",
