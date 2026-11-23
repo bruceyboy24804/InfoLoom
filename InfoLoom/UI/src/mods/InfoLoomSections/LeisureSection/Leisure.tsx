@@ -7,6 +7,7 @@ import { DistrictSelector } from 'mods/InfoloomInfoviewContents/DistrictSelector
 import { BAND_COLORS, LeisureSummary, summarize } from 'mods/domain/leisureData';
 import { asPercent, formatNumber, text } from 'mods/domain/panelText';
 import { DetailGrid, SatisfactionChart, leisureKey } from './LeisureCharts';
+import { HappinessGauge, ParksList, TypesList, VenuesTable } from './LeisurePlaces';
 import styles from './Leisure.module.scss';
 
 const STRONG_EFFECT = 3;
@@ -122,6 +123,22 @@ const Leisure: FC<DraggablePanelProps> = ({ onClose }) => {
               <SatisfactionChart summary={summary} />
             </div>
             <Bands summary={summary} />
+            <div className={styles.sectionHeader}>{text(translate, keyOf('EffectTitle'), 'Effect on happiness')}</div>
+            <HappinessGauge summary={summary} />
+            <div className={styles.sectionHeader}>{text(translate, keyOf('TypesTitle'), 'Where citizens are spending their free time right now')}</div>
+            <TypesList />
+            <PanelFoldout
+              header={<div className={InfoRowTheme.infoRow}>{text(translate, keyOf('VenuesTitle'), 'Busy and quiet places')}</div>}
+              initialExpanded={false}
+            >
+              <VenuesTable />
+            </PanelFoldout>
+            <PanelFoldout
+              header={<div className={InfoRowTheme.infoRow}>{text(translate, keyOf('ParksTitle'), 'Leisure districts')}</div>}
+              initialExpanded={false}
+            >
+              <ParksList />
+            </PanelFoldout>
             <PanelFoldout
               header={<div className={InfoRowTheme.infoRow}>{text(translate, keyOf('ShowDetail'), 'Detailed breakdown')}</div>}
               initialExpanded={false}

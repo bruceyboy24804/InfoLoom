@@ -235,3 +235,147 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+// Where citizens are right now.
+.typeList {
+  display: flex;
+  flex-direction: column;
+  padding: 8rem 15rem 4rem 15rem;
+}
+
+.typeRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 3rem 0;
+  font-size: var(--fontSizeS);
+}
+
+.typeName {
+  width: 170rem;
+  flex-shrink: 0;
+}
+
+.typeTrack {
+  flex: 1;
+  height: 10rem;
+  border-radius: 3rem;
+  background-color: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.typeFill {
+  height: 100%;
+  background-color: var(--accentColorNormal);
+}
+
+.typeCount {
+  width: 70rem;
+  text-align: right;
+}
+
+// Venues table.
+.venueTable {
+  display: flex;
+  flex-direction: column;
+}
+
+.venueRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 6rem 0;
+  font-size: var(--fontSizeS);
+}
+
+.venueNameCol {
+  width: 170rem;
+  margin-left: 15rem;
+  text-align: left;
+  font-size: var(--fontSizeS);
+}
+
+.venueCol {
+  width: 110rem;
+  text-align: left;
+  font-size: var(--fontSizeS);
+  display: flex;
+  flex-direction: column;
+}
+
+.clickable {
+  cursor: pointer;
+}
+
+.meter {
+  width: 90rem;
+  height: 7rem;
+  border-radius: 3rem;
+  background-color: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+  margin-bottom: 2rem;
+}
+
+.meterFill {
+  height: 100%;
+}
+
+.meterText {
+  font-size: 85%;
+  opacity: 0.8;
+}
+
+.pill {
+  align-self: flex-start;
+  padding: 1rem 8rem;
+  border-radius: 99rem;
+  border: 1.5rem solid rgba(255, 255, 255, 0.4);
+  font-size: 85%;
+}
+
+// Leisure districts.
+.parkList {
+  display: flex;
+  flex-direction: column;
+  padding: 6rem 15rem;
+}
+
+.parkCard {
+  display: flex;
+  flex-direction: column;
+  padding: 8rem 10rem;
+  margin-bottom: 6rem;
+  border-radius: 5rem;
+  background-color: rgba(0, 0, 0, 0.12);
+}
+
+.parkName {
+  font-weight: bold;
+}
+
+.parkLine {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  font-size: var(--fontSizeS);
+  margin: 2rem 0;
+}
+
+.parkLine .pill {
+  margin-left: 10rem;
+}
+
+.parkMeta {
+  font-size: var(--fontSizeS);
+  opacity: 0.8;
+}
+
+.stars {
+  color: #f2a84b;
+  letter-spacing: 2rem;
+  margin-right: 6rem;
+}
+
+.starOff {
+  opacity: 0.25;
+}

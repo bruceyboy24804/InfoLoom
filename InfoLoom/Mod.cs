@@ -52,6 +52,7 @@ namespace InfoLoomTwo
             updateSystem.UpdateAt<WorkforceSystem>(SystemUpdatePhase.GameSimulation);
             updateSystem.UpdateAt<WorkplacesSystem>(SystemUpdatePhase.GameSimulation);
             updateSystem.UpdateAt<LeisureDataSystem>(SystemUpdatePhase.GameSimulation);
+            updateSystem.UpdateAt<LeisureVenueSystem>(SystemUpdatePhase.UIUpdate);
             updateSystem.UpdateAt<DistrictOverviewSystem>(SystemUpdatePhase.GameSimulation);
             updateSystem.UpdateAt<ResidentialSystem>(SystemUpdatePhase.GameSimulation);
             updateSystem.UpdateAt<CommercialSystem>(SystemUpdatePhase.UIUpdate);

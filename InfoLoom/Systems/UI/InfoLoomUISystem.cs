@@ -81,12 +81,19 @@ namespace InfoLoomTwo.Systems.UI
         private WorkforceSystem m_WorkforceSystem;
         private WorkplacesSystem m_WorkplacesSystem;
         private LeisureDataSystem m_LeisureSystem;
+        private LeisureVenueSystem m_LeisureVenueSystem;
         private DistrictOverviewSystem m_DistrictOverviewSystem;
 
         //Bindings
         //LeisureUI
         private ValueBinding<bool> _leisureVisibleBinding;
         private ValueBindingHelper<int[]> m_LeisureBinding;
+        private int m_LastLeisureVenueVersion = -1;
+        private ValueBindingHelper<int[]> m_LeisureVenuesBinding;
+        private ValueBindingHelper<string[]> m_LeisureVenueNamesBinding;
+        private ValueBindingHelper<int[]> m_LeisureTypesBinding;
+        private ValueBindingHelper<int[]> m_LeisureParksBinding;
+        private ValueBindingHelper<string[]> m_LeisureParkNamesBinding;
 
         //DistrictOverviewUI
         private ValueBinding<bool> _districtOverviewVisibleBinding;
@@ -192,6 +199,7 @@ namespace InfoLoomTwo.Systems.UI
             m_WorkforceSystem = World.GetOrCreateSystemManaged<WorkforceSystem>();
             m_WorkplacesSystem = World.GetOrCreateSystemManaged<WorkplacesSystem>();
             m_LeisureSystem = World.GetOrCreateSystemManaged<LeisureDataSystem>();
+            m_LeisureVenueSystem = World.GetOrCreateSystemManaged<LeisureVenueSystem>();
             m_DistrictOverviewSystem = World.GetOrCreateSystemManaged<DistrictOverviewSystem>();
 
             _DistrictInfos = new DistrictInfos();
@@ -270,6 +278,11 @@ namespace InfoLoomTwo.Systems.UI
             AddBinding(_leisureVisibleBinding);
             AddBinding(new TriggerBinding<bool>(ModID, LeisureOpen, SetLeisureVisibility));
             m_LeisureBinding = CreateBinding("LeisureData", new int[LeisureDataSystem.ResultsLength]);
+            m_LeisureVenuesBinding = CreateBinding("LeisureVenues", new int[0]);
+            m_LeisureVenueNamesBinding = CreateBinding("LeisureVenueNames", new string[0]);
+            m_LeisureTypesBinding = CreateBinding("LeisureTypes", new int[LeisureVenueSystem.TypeSlots]);
+            m_LeisureParksBinding = CreateBinding("LeisureParks", new int[0]);
+            m_LeisureParkNamesBinding = CreateBinding("LeisureParkNames", new string[0]);
 
             _districtOverviewVisibleBinding = new ValueBinding<bool>(ModID, DistrictOverviewOpen, false);
             AddBinding(_districtOverviewVisibleBinding);
@@ -423,6 +436,9 @@ namespace InfoLoomTwo.Systems.UI
             {
                 m_LeisureBinding.Value = m_LeisureSystem.m_Results.ToArray();
                 m_LeisureSystem.IsPanelVisible = true;
+                m_LeisureVenueSystem.IsPanelVisible = true;
+                if (m_LeisureVenueSystem.Version != m_LastLeisureVenueVersion)
+                    PushLeisureVenues();
             }
 
             if (_districtOverviewVisibleBinding.value)
@@ -438,12 +454,25 @@ namespace InfoLoomTwo.Systems.UI
         {
             _leisureVisibleBinding.Update(open);
             m_LeisureSystem.IsPanelVisible = open;
+            m_LeisureVenueSystem.IsPanelVisible = open;
             if (open)
             {
                 m_LeisureSystem.SetSelectedDistrict(selectedDistrict);
                 m_LeisureSystem.Recalculate();
                 m_LeisureBinding.Value = m_LeisureSystem.m_Results.ToArray();
+                m_LeisureVenueSystem.Recalculate();
+                PushLeisureVenues();
             }
+        }
+
+        private void PushLeisureVenues()
+        {
+            m_LastLeisureVenueVersion = m_LeisureVenueSystem.Version;
+            m_LeisureVenuesBinding.Value = m_LeisureVenueSystem.VenueData;
+            m_LeisureVenueNamesBinding.Value = m_LeisureVenueSystem.VenueNames;
+            m_LeisureTypesBinding.Value = m_LeisureVenueSystem.TypeVisitors;
+            m_LeisureParksBinding.Value = m_LeisureVenueSystem.ParkData;
+            m_LeisureParkNamesBinding.Value = m_LeisureVenueSystem.ParkNames;
         }
 
         private void SetDistrictOverviewVisibility(bool open)

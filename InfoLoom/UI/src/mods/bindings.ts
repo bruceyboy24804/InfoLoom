@@ -78,6 +78,11 @@ export const TradeCostsData = new OneWayBinding<ResourceTradeCost[]>('TradeCosts
 export const LeisureOpen = bindValue<boolean>(mod.id, 'LeisureOpen', false);
 export const SetLeisureOpen = (open: boolean) => trigger(mod.id, 'LeisureOpen', open);
 export const LeisureData = new OneWayBinding<number[]>('LeisureData', []);
+export const LeisureVenues = new OneWayBinding<number[]>('LeisureVenues', []);
+export const LeisureVenueNames = new OneWayBinding<string[]>('LeisureVenueNames', []);
+export const LeisureTypes = new OneWayBinding<number[]>('LeisureTypes', []);
+export const LeisureParks = new OneWayBinding<number[]>('LeisureParks', []);
+export const LeisureParkNames = new OneWayBinding<string[]>('LeisureParkNames', []);
 export const DistrictOverviewOpen = bindValue<boolean>(mod.id, 'DistrictOverviewOpen', false);
 export const SetDistrictOverviewOpen = (open: boolean) => trigger(mod.id, 'DistrictOverviewOpen', open);
 export const DistrictOverviewData = new OneWayBinding<number[]>('DistrictOverviewData', []);
