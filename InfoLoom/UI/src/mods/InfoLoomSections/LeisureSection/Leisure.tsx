@@ -1,9 +1,9 @@
-import React, { FC, useState } from 'react';
+import React, { FC } from 'react';
 import { useValue } from 'cs2/api';
 import { useLocalization } from 'cs2/l10n';
-import { Button, DraggablePanelProps, Panel, Tooltip } from 'cs2/ui';
+import { DraggablePanelProps, Panel, PanelFoldout, Tooltip } from 'cs2/ui';
 import classNames from 'classnames';
-import { LeisureData } from 'mods/bindings';
+import { InfoRowTheme, LeisureData } from 'mods/bindings';
 import { DistrictSelector } from 'mods/InfoloomInfoviewContents/DistrictSelector/districtSelector';
 import {
   BAND_COLORS,
@@ -122,16 +122,26 @@ const Bands: FC<HeadlineProps> = ({ summary }) => {
   const { translate } = useLocalization();
   return (
     <div className={styles.bands}>
+      <div className={styles.headerRow}>
+        <div className={styles.colGroup}>{text(translate, keyOf('ColGroup'), 'Group')}</div>
+        <div className={styles.colNumber}>{text(translate, keyOf('ColCitizens'), 'Citizens')}</div>
+        <div className={styles.colNumber}>{text(translate, keyOf('ColShare'), 'Share')}</div>
+      </div>
       {BAND_LABELS.map((label, index) => (
         <div key={label.key} className={styles.bandRow}>
-          <span className={styles.swatch} style={{ backgroundColor: BAND_COLORS[index] }} />
-          <span className={styles.bandName}>
-            {text(translate, keyOf(label.key), label.fallback)}
-            {label.noteFallback && (
-              <span className={styles.bandNote}>{text(translate, keyOf(label.noteKey), label.noteFallback)}</span>
-            )}
-          </span>
-          <span className={styles.bandCount}>{`${formatNumber(summary.bands[index])} · ${asPercent(summary.bands[index], summary.total)}%`}</span>
+          <div className={styles.colGroup}>
+            <div className={styles.legend}>
+              <div className={styles.symbol} style={{ backgroundColor: BAND_COLORS[index] }} />
+              <div className={styles.bandName}>
+                {text(translate, keyOf(label.key), label.fallback)}
+                {label.noteFallback && (
+                  <span className={styles.bandNote}>{text(translate, keyOf(label.noteKey), label.noteFallback)}</span>
+                )}
+              </div>
+            </div>
+          </div>
+          <div className={styles.colNumber}>{formatNumber(summary.bands[index])}</div>
+          <div className={styles.colNumber}>{`${asPercent(summary.bands[index], summary.total)}%`}</div>
         </div>
       ))}
     </div>
@@ -200,7 +210,6 @@ const DetailGrid: FC<{ readonly summary: LeisureSummary; readonly data: readonly
 const Leisure: FC<DraggablePanelProps> = ({ onClose }) => {
   const { translate } = useLocalization();
   const data = useValue(LeisureData.binding);
-  const [showDetail, setShowDetail] = useState(false);
   const summary = summarize(data);
 
   return (
@@ -212,21 +221,23 @@ const Leisure: FC<DraggablePanelProps> = ({ onClose }) => {
       header={<div className={styles.header}>{text(translate, keyOf('Title'), 'Leisure')}</div>}
     >
       <div className={styles.body}>
-        <DistrictSelector />
+        <div className={styles.toggleContainer}>
+          <DistrictSelector />
+        </div>
         {summary ? (
           <>
             <Headline summary={summary} />
-            <div className={styles.sectionTitle}>
+            <div className={styles.sectionHeader}>
               {text(translate, keyOf('SatisfactionTitle'), 'How satisfied are citizens with their leisure?')}
             </div>
             <Histogram summary={summary} />
             <Bands summary={summary} />
-            <Button variant="flat" className={styles.detailButton} onSelect={() => setShowDetail(!showDetail)}>
-              {showDetail
-                ? text(translate, keyOf('HideDetail'), 'Hide detailed breakdown')
-                : text(translate, keyOf('ShowDetail'), 'Show detailed breakdown')}
-            </Button>
-            {showDetail && <DetailGrid summary={summary} data={data} />}
+            <PanelFoldout
+              header={<div className={InfoRowTheme.infoRow}>{text(translate, keyOf('ShowDetail'), 'Detailed breakdown')}</div>}
+              initialExpanded={false}
+            >
+              <DetailGrid summary={summary} data={data} />
+            </PanelFoldout>
           </>
         ) : (
           <div className={styles.empty}>{text(translate, keyOf('Empty'), 'No citizens to show yet.')}</div>

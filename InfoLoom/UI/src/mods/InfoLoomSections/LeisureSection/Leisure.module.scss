@@ -1,5 +1,7 @@
+// Styled after the Workplaces / Workforce panels: game style variables, accent-underlined header rows,
+// fixed-width columns, a rounded colour square beside each label.
 .panel {
-  width: 560rem;
+  width: 520rem;
   display: flex;
   flex-direction: column;
   background-color: var(--panelColorDark);
@@ -16,15 +18,22 @@
 .body {
   display: flex;
   flex-direction: column;
-  padding: 10rem 12rem 12rem 12rem;
+}
+
+.toggleContainer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 1rem;
+  font-size: 15rem;
 }
 
 .headline {
-  margin: 10rem 0 14rem 0;
+  padding: 8rem 15rem 12rem 15rem;
 }
 
 .headlineMain {
-  font-size: 150%;
+  font-size: 140%;
   line-height: 1.25;
 }
 
@@ -35,22 +44,34 @@
 
 .headlineSub {
   margin-top: 4rem;
-  font-size: 90%;
+  font-size: var(--fontSizeS);
   opacity: 0.75;
 }
 
-.sectionTitle {
-  font-weight: bold;
-  margin-bottom: 10rem;
+.headerRow,
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom-width: 3px;
+  border-bottom-style: solid;
+  border-bottom-color: var(--accentColorNormal);
+  font-size: var(--fontSizeS);
+}
+
+.sectionHeader {
+  padding-left: 15rem;
+  margin-top: 6rem;
 }
 
 .histogramLabel {
   box-sizing: border-box;
   text-align: right;
   padding-right: 6rem;
-  font-size: 85%;
-  font-weight: bold;
+  margin-top: 10rem;
   margin-bottom: 4rem;
+  font-size: var(--fontSizeS);
+  font-weight: bold;
   white-space: nowrap;
 }
 
@@ -59,8 +80,11 @@
   display: flex;
   flex-direction: row;
   align-items: flex-end;
-  height: 150rem;
-  border-bottom: 1rem solid rgba(255, 255, 255, 0.25);
+  height: 140rem;
+  margin: 0 15rem;
+  background-color: rgba(0, 0, 0, 0.1);
+  border-radius: 5rem;
+  border-bottom: 1rem solid var(--dividerColor);
 }
 
 .barSlot {
@@ -75,6 +99,7 @@
 .bar {
   width: 100%;
   min-height: 1rem;
+  border-radius: 2rem 2rem 0 0;
 }
 
 .marker {
@@ -90,64 +115,71 @@
   display: flex;
   flex-direction: row;
   justify-content: space-between;
-  font-size: 80%;
+  margin: 4rem 15rem 0 15rem;
+  font-size: var(--fontSizeS);
   opacity: 0.7;
-  margin-top: 4rem;
 }
 
 .bands {
   display: flex;
   flex-direction: column;
-  margin-top: 12rem;
+  margin-top: 14rem;
 }
 
 .bandRow {
   display: flex;
-  flex-direction: row;
   align-items: center;
-  padding: 3rem 0;
+  padding: 8px 0;
 }
 
-.swatch {
-  width: 12rem;
-  height: 12rem;
-  border-radius: 3rem;
-  margin-right: 10rem;
+.colGroup {
+  width: 250rem;
+  text-align: left;
+  margin-left: 15rem;
+  font-size: var(--fontSizeS);
+}
+
+.colNumber {
+  width: 80rem;
+  text-align: center;
+  font-size: var(--fontSizeS);
+}
+
+.legend {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  line-height: 110%;
+}
+
+.symbol {
+  width: 1.2em;
+  height: 1.2em;
+  border-radius: 4rem;
+  margin-right: 0.5em;
   flex-shrink: 0;
 }
 
 .bandName {
-  flex: 1;
   display: flex;
   flex-direction: column;
 }
 
 .bandNote {
-  font-size: 80%;
+  font-size: 85%;
   opacity: 0.65;
 }
 
-.bandCount {
-  font-size: 90%;
-  min-width: 90rem;
-  text-align: right;
-}
-
-.detailButton {
-  margin-top: 14rem;
-  align-self: flex-start;
-  padding: 6rem 12rem;
-}
-
 .detailHelp {
-  margin: 12rem 0 8rem 0;
-  font-size: 85%;
+  margin: 8rem 15rem;
+  font-size: var(--fontSizeS);
   opacity: 0.75;
 }
 
 .grid {
   display: flex;
   flex-direction: column;
+  margin: 0 15rem;
 }
 
 .gridRow {
@@ -158,7 +190,7 @@
 .cell {
   position: relative;
   flex: 1;
-  height: 24rem;
+  height: 22rem;
   box-sizing: border-box;
   border: 1rem solid rgba(255, 255, 255, 0.06);
 }
@@ -169,7 +201,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: #4cc0cb;
+  background-color: var(--accentColorNormal);
 }
 
 .edgeLeft {
@@ -191,12 +223,12 @@
 .gridAxis {
   display: flex;
   flex-direction: column;
-  margin-top: 6rem;
-  font-size: 80%;
+  margin: 6rem 15rem 8rem 15rem;
+  font-size: var(--fontSizeS);
   opacity: 0.7;
 }
 
 .empty {
-  padding: 20rem 0;
+  padding: 20rem 15rem;
   opacity: 0.7;
 }
