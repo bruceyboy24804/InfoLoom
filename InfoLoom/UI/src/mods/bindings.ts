@@ -1,3 +1,4 @@
+import type React from 'react';
 import { bindLocalValue, bindValue, trigger } from 'cs2/api';
 import mod from 'mod.json';
 import { workforceInfo } from './domain/workforceInfo';
@@ -159,7 +160,7 @@ export const storagePanelVisibleBinding = new OneWayBinding<boolean>('StoragePan
 export const SetStoragePanelVisible = TriggerBuilder.create<[boolean]>('SetStoragePanelVisible');
 
 export const EffectsBinding = new OneWayBinding<EntityModifierData[]>('Effects', []);
-export const ShowEffectsButton = bindValue<boolean>(mod.id, 'showButton', true);
+export const ShowEffectsButton = bindValue<boolean>(mod.id, 'BINDING:showButton', true);
 export const EffectsOpen = bindValue<boolean>(mod.id, 'EffectsOpen', false);
 export const SetEffectsOpen = (open: boolean) => trigger(mod.id, 'EffectsOpen', open);
 export const OverlayEffects = bindValue<string[]>(mod.id, 'OverlayEffects', []);
@@ -180,7 +181,7 @@ export const toggleMinimize = () => minimizedBinding.update(!minimizedBinding.va
 export const workplacesMinimizedBinding = bindLocalValue(false);
 export const toggleWorkplacesMinimize = () => workplacesMinimizedBinding.update(!workplacesMinimizedBinding.value);
 
-export const Divider: any = getModule('game-ui/editor/widgets/divider/divider.tsx', 'Divider');
+export const Divider: React.ComponentType<Record<string, unknown>> = getModule('game-ui/editor/widgets/divider/divider.tsx', 'Divider');
 export const resourceBox = getModule(
   'game-ui/game/components/selected-info-panel/shared-components/resource-item/resource-item.module.scss',
   'classes'
@@ -190,7 +191,7 @@ export const storageBox = getModule(
   'game-ui/game/components/selected-info-panel/selected-info-sections/building-sections/storage-section/storage-section.module.scss',
   'classes'
 );
-export const InfoRowTheme: Theme | any = getModule(
+export const InfoRowTheme: Theme & Record<string, string> = getModule(
   'game-ui/game/components/selected-info-panel/shared-components/info-row/info-row.module.scss',
   'classes'
 );
