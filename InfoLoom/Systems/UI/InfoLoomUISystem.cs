@@ -99,6 +99,8 @@ namespace InfoLoomTwo.Systems.UI
         private ValueBinding<bool> _districtOverviewVisibleBinding;
         private ValueBindingHelper<int[]> m_DistrictOverviewBinding;
         private ValueBindingHelper<string[]> m_DistrictOverviewNamesBinding;
+        private ValueBindingHelper<string[]> m_DistrictOverviewPoliciesBinding;
+        private ValueBindingHelper<string[]> m_DistrictOverviewServiceNamesBinding;
         //BuildingDemandUI
         private ValueBindingHelper<int[]> m_uiBuildingDemand;
 
@@ -289,6 +291,8 @@ namespace InfoLoomTwo.Systems.UI
             AddBinding(new TriggerBinding<bool>(ModID, DistrictOverviewOpen, SetDistrictOverviewVisibility));
             m_DistrictOverviewBinding = CreateBinding("DistrictOverviewData", new int[DistrictOverviewSystem.Stride]);
             m_DistrictOverviewNamesBinding = CreateBinding("DistrictOverviewNames", new string[0]);
+            m_DistrictOverviewPoliciesBinding = CreateBinding("DistrictOverviewPolicies", new string[0]);
+            m_DistrictOverviewServiceNamesBinding = CreateBinding("DistrictOverviewServiceNames", new string[0]);
 
             positionXBinding = CreateBinding("LoadPositionX", 0f);
             positionYBinding = CreateBinding("LoadPositionY", 0f);
@@ -443,7 +447,7 @@ namespace InfoLoomTwo.Systems.UI
 
             if (_districtOverviewVisibleBinding.value)
             {
-                m_DistrictOverviewBinding.Value = m_DistrictOverviewSystem.m_Results.ToArray();
+                PushDistrictOverview();
                 m_DistrictOverviewSystem.IsPanelVisible = true;
             }
 
@@ -482,8 +486,15 @@ namespace InfoLoomTwo.Systems.UI
             if (open)
             {
                 m_DistrictOverviewSystem.Recalculate();
-                m_DistrictOverviewBinding.Value = m_DistrictOverviewSystem.m_Results.ToArray();
+                PushDistrictOverview();
             }
+        }
+
+        private void PushDistrictOverview()
+        {
+            m_DistrictOverviewBinding.Value = m_DistrictOverviewSystem.m_Results.ToArray();
+            m_DistrictOverviewPoliciesBinding.Value = m_DistrictOverviewSystem.Policies;
+            m_DistrictOverviewServiceNamesBinding.Value = m_DistrictOverviewSystem.ServiceNames;
         }
 
         private void SetInfoLoomMenuVisibility(bool open)

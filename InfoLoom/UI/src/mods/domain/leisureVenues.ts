@@ -17,12 +17,6 @@ const PARK_WARN_PCT = 6;
 const PARK_CLOSED = 7;
 
 const STARS_SCALE = 100;
-const UNDER_PERFORMING_BELOW = 70; // building efficiency, percent
-const CROWDED_ABOVE = 0.9;
-const QUIET_BELOW = 0.3;
-// Both the sort rank and the colour level (0 poor .. 3 good) of a venue status.
-const LEVEL_OKAY = 2;
-const LEVEL_GOOD = 3;
 
 export interface TextKey {
   readonly key: string;
@@ -65,21 +59,7 @@ export interface VenueRow {
   readonly capacity: number;
   readonly efficiency: number;
   readonly busy: number;
-  readonly status: VenueStatus;
 }
-
-export interface VenueStatus extends TextKey {
-  readonly rank: number; // lower sorts first
-  readonly level: number; // 0 poor .. 3 good, indexes the red-to-green colours
-}
-
-/** First matching rule wins. */
-const STATUS_RULES: readonly { readonly matches: (row: Omit<VenueRow, 'status'>) => boolean; readonly status: VenueStatus }[] = [
-  { matches: row => row.efficiency < UNDER_PERFORMING_BELOW, status: { key: 'StatusUnder', fallback: 'Under-performing', rank: 0, level: 0 } },
-  { matches: row => row.busy > CROWDED_ABOVE, status: { key: 'StatusCrowded', fallback: 'Crowded', rank: 1, level: 1 } },
-  { matches: row => row.busy < QUIET_BELOW, status: { key: 'StatusQuiet', fallback: 'Quiet', rank: LEVEL_OKAY, level: LEVEL_OKAY } },
-  { matches: () => true, status: { key: 'StatusFine', fallback: 'Fine', rank: LEVEL_GOOD, level: LEVEL_GOOD } },
-];
 
 const labelAt = (labels: readonly TextKey[], index: number, fallbackIndex: number): TextKey =>
   labels[index] ?? labels[fallbackIndex];
@@ -92,7 +72,7 @@ export const buildVenues = (data: readonly number[] | undefined, names: readonly
     }
     const visitors = data[offset + VENUE_VISITORS];
     const capacity = data[offset + VENUE_CAPACITY];
-    const base = {
+    return [{
       name,
       type: labelAt(LEISURE_TYPE_LABELS, data[offset + VENUE_TYPE], OTHER_TYPE),
       category: labelAt(VENUE_CATEGORY_LABELS, data[offset + VENUE_CATEGORY], VENUE_CATEGORY_LABELS.length - 1),
@@ -100,9 +80,7 @@ export const buildVenues = (data: readonly number[] | undefined, names: readonly
       capacity,
       efficiency: data[offset + VENUE_EFFICIENCY],
       busy: capacity > 0 ? visitors / capacity : 0,
-    };
-    const rule = STATUS_RULES.find(candidate => candidate.matches(base)) ?? STATUS_RULES[STATUS_RULES.length - 1];
-    return [{ ...base, status: rule.status }];
+    }];
   });
 
 export interface TypeRow {

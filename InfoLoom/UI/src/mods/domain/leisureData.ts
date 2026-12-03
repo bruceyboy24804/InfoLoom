@@ -6,7 +6,9 @@ export const LEISURE_INDEX_ON_LEISURE = 258;
 export const LEISURE_INDEX_HAPPINESS_X10 = 259;
 export const LEISURE_INDEX_WELLBEING_THRESHOLD = 260;
 export const LEISURE_INDEX_COUNTER_THRESHOLD = 261;
-export const LEISURE_RESULTS_LENGTH = 262;
+export const LEISURE_INDEX_CURVE_START = 262; // effect x100 at each wellbeing 0..225
+export const LEISURE_RESULTS_LENGTH = 262; // without the curve (older builds)
+export const LEISURE_RESULTS_WITH_CURVE = 488;
 
 export const MAX_WELLBEING = 225; // counter 15 x quality 15
 export const HISTOGRAM_BINS = 15;
@@ -14,6 +16,7 @@ export const WELLBEING_STEP = MAX_WELLBEING / HISTOGRAM_BINS;
 
 const DEFAULT_SEEK_WELLBEING = 76;
 const HAPPINESS_SCALE = 10; // the C# side sends the happiness effect times ten
+const CURVE_SCALE = 100; // the curve samples are the effect times a hundred
 /** Where the second and third plain-language groups start, as multiples of the game's seek threshold. */
 const SECOND_BAND_MULTIPLIER = 1.5;
 const THIRD_BAND_MULTIPLIER = 2;
@@ -30,7 +33,9 @@ export interface LeisureSummary {
   readonly wellbeingThreshold: number;
   readonly counterThreshold: number;
   readonly bins: readonly number[];
-  readonly bands: readonly number[]; // running low, getting by, satisfied, very satisfied
+  /** Average happiness effect of each group, or null when the group is empty or the curve was not sent. */
+  readonly bandEffects: readonly (number | null)[];
+  readonly bands: readonly number[]; // unsatisfied, somewhat satisfied, satisfied, very satisfied
 }
 
 interface GridCell {
@@ -81,6 +86,15 @@ export const summarize = (data: readonly number[] | undefined): LeisureSummary |
     wellbeingThreshold: threshold,
     counterThreshold: data[LEISURE_INDEX_COUNTER_THRESHOLD],
     bins: range(HISTOGRAM_BINS).map(bin => sum(cells.filter(cell => binOf(cell) === bin).map(cell => cell.citizens))),
+    bandEffects: range(bounds.length + 1).map(band => {
+      const members = cells.filter(cell => cell.citizens > 0 && bandOf(wellbeingOf(cell), bounds) === band);
+      const count = sum(members.map(cell => cell.citizens));
+      if (count <= 0 || data.length < LEISURE_RESULTS_WITH_CURVE) {
+        return null;
+      }
+      const effectSum = sum(members.map(cell => data[LEISURE_INDEX_CURVE_START + wellbeingOf(cell)] * cell.citizens));
+      return effectSum / count / CURVE_SCALE;
+    }),
     bands: range(bounds.length + 1).map(band =>
       sum(cells.filter(cell => bandOf(wellbeingOf(cell), bounds) === band).map(cell => cell.citizens))
     ),

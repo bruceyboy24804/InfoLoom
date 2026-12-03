@@ -1,12 +1,13 @@
-import React, { FC } from 'react';
+import React, { FC, useState } from 'react';
 import { useValue } from 'cs2/api';
 import { useLocalization } from 'cs2/l10n';
-import { DraggablePanelProps, Panel, PanelFoldout, Scrollable } from 'cs2/ui';
-import { InfoRowTheme, LeisureData } from 'mods/bindings';
+import { DraggablePanelProps, Panel, Scrollable } from 'cs2/ui';
+import { LeisureData } from 'mods/bindings';
 import { DistrictSelector } from 'mods/InfoloomInfoviewContents/DistrictSelector/districtSelector';
 import { BAND_COLORS, LeisureSummary, summarize } from 'mods/domain/leisureData';
 import { asPercent, formatNumber, text } from 'mods/domain/panelText';
-import { DetailGrid, SatisfactionChart, leisureKey } from './LeisureCharts';
+import { DetailGrid, leisureKey } from './LeisureCharts';
+import { SatisfactionHistogram } from './SatisfactionHistogram';
 import { HappinessGauge, ParksList, TypesList, VenuesTable } from './LeisurePlaces';
 import styles from './Leisure.module.scss';
 
@@ -15,7 +16,7 @@ const SLIGHT_EFFECT = 0.5;
 const POSITION_X = 0.038;
 const POSITION_Y = 0.15;
 const INITIAL_POSITION = { x: POSITION_X, y: POSITION_Y };
-
+const PERCENT = 100;
 
 /** How leisure is moving average happiness, from the strongest raise to the strongest drop. */
 const HAPPINESS_WORDS: readonly { readonly min: number; readonly key: string; readonly fallback: string }[] = [
@@ -34,63 +35,81 @@ interface BandLabel {
 }
 
 const BAND_LABELS: readonly BandLabel[] = [
-  { key: 'Low', fallback: 'Running low', noteKey: 'LowNote', noteFallback: 'Starting to look for leisure' },
-  { key: 'GettingBy', fallback: 'Getting by', noteKey: 'GettingByNote', noteFallback: 'Not looking yet' },
+  { key: 'Low', fallback: 'Unsatisfied', noteKey: 'LowNote', noteFallback: 'Starting to look for leisure' },
+  { key: 'GettingBy', fallback: 'Somewhat satisfied', noteKey: 'GettingByNote', noteFallback: 'Not looking yet' },
   { key: 'Satisfied', fallback: 'Satisfied', noteKey: 'SatisfiedNote', noteFallback: '' },
   { key: 'VerySatisfied', fallback: 'Very satisfied', noteKey: 'VerySatisfiedNote', noteFallback: '' },
 ];
 
+type TabId = 'Satisfaction' | 'Where' | 'Places' | 'Districts' | 'Detail';
+
+const TABS: readonly { readonly id: TabId; readonly fallback: string }[] = [
+  { id: 'Satisfaction', fallback: 'Satisfaction' },
+  { id: 'Where', fallback: 'Where' },
+  { id: 'Places', fallback: 'Places' },
+  { id: 'Districts', fallback: 'Districts' },
+  { id: 'Detail', fallback: 'Detail' },
+];
+
 const keyOf = leisureKey;
 
-interface HeadlineProps {
+interface SummaryProps {
   readonly summary: LeisureSummary;
+  /** Off on the Satisfaction tab, where the histogram already shows the same split. */
+  readonly showBar: boolean;
 }
 
-const Headline: FC<HeadlineProps> = ({ summary }) => {
+/** Always-visible strip: share unsatisfied, happiness effect, and the four bands as one stacked bar. */
+const Summary: FC<SummaryProps> = ({ summary, showBar }) => {
   const { translate } = useLocalization();
-  const percent = asPercent(summary.inZone, summary.total);
-  const word = HAPPINESS_WORDS.find(entry => summary.meanHappinessEffect >= entry.min) ?? HAPPINESS_WORDS[HAPPINESS_WORDS.length - 1];
+  const effect = summary.meanHappinessEffect;
+  const word = HAPPINESS_WORDS.find(entry => effect >= entry.min) ?? HAPPINESS_WORDS[HAPPINESS_WORDS.length - 1];
+  const effectTitle = `${text(translate, keyOf('LeisureIs'), 'Leisure is')} ${text(translate, keyOf(word.key), word.fallback)} ${text(translate, keyOf('AverageHappiness'), 'average happiness')}`;
   return (
-    <div className={styles.headline}>
-      <div className={styles.headlineMain}>
-        <span className={styles.headlineNumber}>{percent}%</span>
-        <span className={styles.headlineText}>
-          {text(translate, keyOf('HeadlineRest'), 'of citizens are running low on leisure')}
-        </span>
-      </div>
-      <div className={styles.headlineSub}>
-        {`${text(translate, keyOf('About'), 'About')} ${formatNumber(summary.inZone)} ${text(translate, keyOf('Of'), 'of')} ${formatNumber(summary.total)} ${text(translate, keyOf('Citizens'), 'citizens')}. ${text(translate, keyOf('LeisureIs'), 'Leisure is')} ${text(translate, keyOf(word.key), word.fallback)} ${text(translate, keyOf('AverageHappiness'), 'average happiness')}.`}
-      </div>
-    </div>
-  );
-};
-
-const Bands: FC<HeadlineProps> = ({ summary }) => {
-  const { translate } = useLocalization();
-  return (
-    <div className={styles.bands}>
-      <div className={styles.headerRow}>
-        <div className={styles.colGroup}>{text(translate, keyOf('ColGroup'), 'Group')}</div>
-        <div className={styles.colNumber}>{text(translate, keyOf('ColCitizens'), 'Citizens')}</div>
-        <div className={styles.colNumber}>{text(translate, keyOf('ColShare'), 'Share')}</div>
-      </div>
-      {BAND_LABELS.map((label, index) => (
-        <div key={label.key} className={styles.bandRow}>
-          <div className={styles.colGroup}>
-            <div className={styles.legend}>
-              <div className={styles.symbol} style={{ backgroundColor: BAND_COLORS[index] }} />
-              <div className={styles.bandName}>
-                {text(translate, keyOf(label.key), label.fallback)}
-                {label.noteFallback && (
-                  <span className={styles.bandNote}>{text(translate, keyOf(label.noteKey), label.noteFallback)}</span>
-                )}
-              </div>
-            </div>
-          </div>
-          <div className={styles.colNumber}>{formatNumber(summary.bands[index])}</div>
-          <div className={styles.colNumber}>{`${asPercent(summary.bands[index], summary.total)}%`}</div>
+    <div className={styles.summary}>
+      <div className={styles.summaryTop}>
+        <div className={styles.headlineMain}>
+          <span className={styles.headlineNumber}>{asPercent(summary.bands[0], summary.total)}%</span>
+          <span className={styles.headlineText}>
+            {text(translate, keyOf('ShortHeadline'), 'unsatisfied with leisure')}
+          </span>
         </div>
-      ))}
+        <div
+          className={styles.effectBadge}
+          style={{ color: effect >= 0 ? BAND_COLORS[3] : BAND_COLORS[0] }}
+          title={effectTitle}
+        >
+          {`${effect >= 0 ? '+' : ''}${effect.toFixed(1)}`}
+          <span className={styles.effectLabel}>{text(translate, keyOf('HappinessShort'), 'happiness')}</span>
+        </div>
+      </div>
+      {showBar && <div className={styles.stackBar}>
+        {BAND_LABELS.map((label, index) => (
+          <div
+            key={label.key}
+            className={styles.stackSegment}
+            style={{
+              width: `${summary.total > 0 ? (summary.bands[index] / summary.total) * PERCENT : 0}%`,
+              backgroundColor: BAND_COLORS[index],
+            }}
+          />
+        ))}
+      </div>}
+      {showBar && <div className={styles.stackLegend}>
+        {BAND_LABELS.map((label, index) => (
+          <div
+            key={label.key}
+            className={styles.stackLegendItem}
+            title={label.noteFallback ? text(translate, keyOf(label.noteKey), label.noteFallback) : undefined}
+          >
+            <div className={styles.symbol} style={{ backgroundColor: BAND_COLORS[index] }} />
+            <span>{text(translate, keyOf(label.key), label.fallback)}</span>
+            <span className={styles.stackLegendValue}>
+              {`${asPercent(summary.bands[index], summary.total)}% (${formatNumber(summary.bands[index])})`}
+            </span>
+          </div>
+        ))}
+      </div>}
     </div>
   );
 };
@@ -99,6 +118,23 @@ const Leisure: FC<DraggablePanelProps> = ({ onClose }) => {
   const { translate } = useLocalization();
   const data = useValue(LeisureData.binding);
   const summary = summarize(data);
+  const [tab, setTab] = useState<TabId>('Satisfaction');
+
+  const tabViews: Readonly<Record<TabId, (current: LeisureSummary) => JSX.Element>> = {
+    Satisfaction: current => (
+      <>
+        <div className={styles.chartHolder}>
+          <SatisfactionHistogram summary={current} />
+        </div>
+        <div className={styles.sectionHeader}>{text(translate, keyOf('EffectTitle'), 'Effect on happiness')}</div>
+        <HappinessGauge summary={current} />
+      </>
+    ),
+    Where: () => <TypesList />,
+    Places: () => <VenuesTable />,
+    Districts: () => <ParksList />,
+    Detail: current => <DetailGrid summary={current} data={data} />,
+  };
 
   return (
     <Panel
@@ -112,44 +148,27 @@ const Leisure: FC<DraggablePanelProps> = ({ onClose }) => {
         <div className={styles.toggleContainer}>
           <DistrictSelector />
         </div>
-        <Scrollable vertical smooth className={styles.scrollable}>
         {summary ? (
           <>
-            <Headline summary={summary} />
-            <div className={styles.sectionHeader}>
-              {text(translate, keyOf('SatisfactionTitle'), 'How satisfied are citizens with their leisure?')}
+            <Summary summary={summary} showBar={tab !== 'Satisfaction'} />
+            <div className={styles.tabBar}>
+              {TABS.map(entry => (
+                <div
+                  key={entry.id}
+                  className={`${styles.tab} ${tab === entry.id ? styles.tabActive : ''}`}
+                  onClick={() => setTab(entry.id)}
+                >
+                  {text(translate, keyOf(`Tab${entry.id}`), entry.fallback)}
+                </div>
+              ))}
             </div>
-            <div className={styles.chartHolder}>
-              <SatisfactionChart summary={summary} />
-            </div>
-            <Bands summary={summary} />
-            <div className={styles.sectionHeader}>{text(translate, keyOf('EffectTitle'), 'Effect on happiness')}</div>
-            <HappinessGauge summary={summary} />
-            <div className={styles.sectionHeader}>{text(translate, keyOf('TypesTitle'), 'Where citizens are spending their free time right now')}</div>
-            <TypesList />
-            <PanelFoldout
-              header={<div className={InfoRowTheme.infoRow}>{text(translate, keyOf('VenuesTitle'), 'Busy and quiet places')}</div>}
-              initialExpanded={false}
-            >
-              <VenuesTable />
-            </PanelFoldout>
-            <PanelFoldout
-              header={<div className={InfoRowTheme.infoRow}>{text(translate, keyOf('ParksTitle'), 'Leisure districts')}</div>}
-              initialExpanded={false}
-            >
-              <ParksList />
-            </PanelFoldout>
-            <PanelFoldout
-              header={<div className={InfoRowTheme.infoRow}>{text(translate, keyOf('ShowDetail'), 'Detailed breakdown')}</div>}
-              initialExpanded={false}
-            >
-              <DetailGrid summary={summary} data={data} />
-            </PanelFoldout>
+            <Scrollable vertical smooth className={styles.scrollable}>
+              {tabViews[tab](summary)}
+            </Scrollable>
           </>
         ) : (
           <div className={styles.empty}>{text(translate, keyOf('Empty'), 'No citizens to show yet.')}</div>
         )}
-        </Scrollable>
       </div>
     </Panel>
   );

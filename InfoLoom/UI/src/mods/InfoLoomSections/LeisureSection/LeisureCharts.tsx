@@ -5,10 +5,6 @@ import {
   BAND_COLORS,
   LEISURE_GRID_SIDE,
   LeisureSummary,
-  MAX_WELLBEING,
-  WELLBEING_STEP,
-  bandBounds,
-  bandOf,
   gridCells,
   inSeekZone,
   range,
@@ -26,118 +22,6 @@ export const leisureKey = (name: string): string => `InfoLoomTwo.LeisurePanel[${
 const PERCENT = 100;
 const HALF = 2;
 const CELL_BLUE = 'rgb(76, 192, 203)';
-
-// ---- Satisfaction histogram -----------------------------------------------------------------------
-
-const HISTOGRAM_HEIGHT_REM = 170;
-const HISTOGRAM_PAD_X_REM = 12;
-const HISTOGRAM_TOP_REM = 32;
-const HISTOGRAM_BOTTOM_REM = 30;
-const BAR_GAP_REM = 1;
-const MIN_BAR_REM = 0.5;
-const LABEL_RISE_REM = 12;
-const LABEL_GAP_REM = 5;
-const AXIS_ROW_REM = 18;
-
-interface BinHit {
-  readonly bin: number;
-}
-
-interface Plot {
-  readonly left: number;
-  readonly right: number;
-  readonly top: number;
-  readonly bottom: number;
-  readonly width: number;
-  readonly height: number;
-}
-
-const histogramPlot = (viewport: ChartViewport): Plot => {
-  const left = viewport.rem(HISTOGRAM_PAD_X_REM);
-  const right = viewport.size.width - left;
-  const top = viewport.rem(HISTOGRAM_TOP_REM);
-  const bottom = viewport.size.height - viewport.rem(HISTOGRAM_BOTTOM_REM);
-  return { left, right, top, bottom, width: right - left, height: bottom - top };
-};
-
-const binPercent = (bin: number): { readonly from: number; readonly to: number } => ({
-  from: Math.round(((bin * WELLBEING_STEP) / MAX_WELLBEING) * PERCENT),
-  to: Math.round((((bin + 1) * WELLBEING_STEP) / MAX_WELLBEING) * PERCENT),
-});
-
-export const SatisfactionChart: FC<{ readonly summary: LeisureSummary }> = ({ summary }) => {
-  const { translate } = useLocalization();
-  const bounds = bandBounds(summary.wellbeingThreshold);
-  const tallest = Math.max(...summary.bins, 1);
-  const bandOfBin = (bin: number): number => bandOf(bin * WELLBEING_STEP, bounds);
-
-  const render = (viewport: ChartViewport): JSX.Element => {
-    const plot = histogramPlot(viewport);
-    const slot = plot.width / summary.bins.length;
-    const gap = viewport.rem(BAR_GAP_REM);
-    const markerX = plot.left + (summary.wellbeingThreshold / MAX_WELLBEING) * plot.width;
-    const axisY = plot.bottom + viewport.rem(AXIS_ROW_REM);
-    return (
-      <>
-        {summary.bins.map((count, bin) => {
-          const barHeight = Math.max((count / tallest) * plot.height, viewport.rem(MIN_BAR_REM));
-          return (
-            <rect
-              key={bin}
-              style={{ fill: BAND_COLORS[bandOfBin(bin)] }}
-              x={plot.left + bin * slot + gap}
-              y={plot.bottom - barHeight}
-              width={Math.max(1, slot - gap * HALF)}
-              height={barHeight}
-            />
-          );
-        })}
-        <line className={styles.baseline} x1={plot.left} x2={plot.right} y1={plot.bottom} y2={plot.bottom} />
-        <line className={styles.svgMarker} x1={markerX} x2={markerX} y1={plot.top - viewport.rem(LABEL_GAP_REM)} y2={plot.bottom} />
-        <text
-          className={styles.svgTextStrong}
-          x={markerX - viewport.rem(LABEL_GAP_REM)}
-          y={plot.top - viewport.rem(LABEL_RISE_REM)}
-          textAnchor="end"
-        >
-          {`${text(translate, leisureKey('LookingForLeisure'), 'Looking for leisure')}: ${asPercent(summary.inZone, summary.total)}%`}
-        </text>
-        <text className={styles.svgText} x={plot.left} y={axisY} textAnchor="start">
-          {text(translate, leisureKey('AxisLow'), 'Very low')}
-        </text>
-        <text className={styles.svgText} x={plot.left + plot.width / HALF} y={axisY} textAnchor="middle">
-          {text(translate, leisureKey('AxisTitle'), 'Satisfaction with leisure')}
-        </text>
-        <text className={styles.svgText} x={plot.right} y={axisY} textAnchor="end">
-          {text(translate, leisureKey('AxisHigh'), 'Fully satisfied')}
-        </text>
-      </>
-    );
-  };
-
-  return (
-    <SvgChart<BinHit>
-      className={styles.chart}
-      heightRem={HISTOGRAM_HEIGHT_REM}
-      render={render}
-      hitTest={(position, viewport) => {
-        const plot = histogramPlot(viewport);
-        const bin = Math.floor((position.x - plot.left) / (plot.width / summary.bins.length));
-        return position.x >= plot.left && position.x <= plot.right && bin >= 0 && bin < summary.bins.length ? { bin } : null;
-      }}
-      tooltip={({ bin }) => {
-        const { from, to } = binPercent(bin);
-        return (
-          <div className={styles.tip}>
-            <div className={styles.tipTitle}>{`${from}% – ${to}% ${text(translate, leisureKey('Satisfied'), 'satisfied').toLowerCase()}`}</div>
-            <div>{`${formatNumber(summary.bins[bin])} ${text(translate, leisureKey('Citizens'), 'citizens')} (${asPercent(summary.bins[bin], summary.total)}%)`}</div>
-            {bandOfBin(bin) === 0 && <div>{text(translate, leisureKey('LowNote'), 'Starting to look for leisure')}</div>}
-          </div>
-        );
-      }}
-    />
-  );
-};
 
 // ---- Detail grid ----------------------------------------------------------------------------------
 
@@ -304,7 +188,7 @@ export const DetailGrid: FC<{ readonly summary: LeisureSummary; readonly data: r
                 <div className={styles.tipTitle}>{`${formatNumber(citizens)} ${text(translate, leisureKey('Citizens'), 'citizens')} (${asPercent(citizens, summary.total)}%)`}</div>
                 <div>
                   {inSeekZone(counter, quality, summary)
-                    ? text(translate, leisureKey('CellLooking'), 'Running low, looking for leisure')
+                    ? text(translate, leisureKey('CellLooking'), 'Unsatisfied, looking for leisure')
                     : text(translate, leisureKey('CellNotLooking'), 'Not looking for leisure right now')}
                 </div>
               </div>

@@ -1,7 +1,8 @@
-// Styled after the Workplaces / Workforce panels: game style variables, accent-underlined header row,
-// fixed-width centred columns, rounded colour squares.
+// Table header styled after vanilla's Recreation table (index.css .header-cell / .sort-button /
+// .park-table-header-border); rows striped like vanilla's transport line list. No descendant
+// selectors (they need a per-game Gameface flag) and no inline-flex (unsupported).
 .panel {
-  width: 640rem;
+  width: 720rem;
   display: flex;
   flex-direction: column;
   background-color: var(--panelColorDark);
@@ -26,60 +27,8 @@
   opacity: 0.75;
 }
 
-.table {
-  display: flex;
-  flex-direction: column;
-}
-
-.row {
-  display: flex;
-  align-items: center;
-  padding: 8px 0;
-  cursor: pointer;
-}
-
-.row:hover {
-  background-color: var(--hoverColorBright);
-}
-
-.headRow {
-  border-bottom-width: 3px;
-  border-bottom-style: solid;
-  border-bottom-color: var(--accentColorNormal);
-}
-
-.headRow:hover {
-  background-color: transparent;
-}
-
-.selectedRow,
-.selectedRow:hover {
-  background-color: var(--selectedColor);
-}
-
-.cell {
-  width: 100rem;
-  text-align: center;
-  font-size: var(--fontSizeS);
-}
-
-.cell:last-child {
-  width: 130rem;
-}
-
-.nameCell {
-  width: 170rem;
-  text-align: left;
-  margin-left: 15rem;
-  font-weight: bold;
-}
-
-.numeric {
-  text-align: center;
-}
-
 .score {
-  display: inline-flex;
+  display: flex;
   flex-direction: row;
   align-items: center;
 }
@@ -162,4 +111,250 @@
 .empty {
   padding: 20rem 15rem;
   opacity: 0.7;
+}
+
+// ---- Comparison table ----------------------------------------------------------------------------
+
+.headerRow,
+.row {
+  display: flex;
+  flex-direction: row;
+  gap: 12rem;
+  padding-left: 15rem;
+  padding-right: 15rem;
+}
+
+.headerRow {
+  align-items: stretch;
+  padding-top: 4rem;
+}
+
+.row {
+  align-items: center;
+  padding-top: 7rem;
+  padding-bottom: 7rem;
+  font-size: var(--fontSizeS);
+  cursor: pointer;
+}
+
+.rowAlt {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.row:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.selectedRow,
+.selectedRow:hover {
+  background-color: var(--selectedColor);
+}
+
+.nameCol {
+  flex: 1;
+  flex-basis: 0;
+  min-width: 0;
+  padding-left: 8rem;
+  font-weight: bold;
+}
+
+.numCol {
+  width: 96rem;
+  flex-shrink: 0;
+  padding-left: 8rem;
+}
+
+.overallCol {
+  width: 104rem;
+  flex-shrink: 0;
+  padding-left: 8rem;
+}
+
+.tableScroll {
+  max-height: 300rem;
+}
+
+// Header tiles share the column classes above (for widths), so their layout must come after them to win.
+.headerCell {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  height: calc(26rem * var(--fontScale));
+  padding-left: 8rem;
+  white-space: nowrap;
+  color: var(--commonWhite);
+  background-color: var(--commonHalfTransparentGray);
+  text-transform: uppercase;
+  font-size: 11rem;
+  font-weight: bold;
+  border-top-left-radius: 6rem;
+  border-top-right-radius: 6rem;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.headerCell:hover {
+  background-color: var(--commonGray);
+}
+
+.headerCellActive,
+.headerCellActive:hover {
+  background-color: var(--commonCyan);
+}
+
+.headerLabel {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.sortButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: calc(22rem * var(--fontScale));
+  height: 100%;
+  background-color: var(--commonHalfTransparentGray);
+  border-top-right-radius: 6rem;
+}
+
+.sortIcon {
+  width: calc(11rem * var(--fontScale));
+  height: calc(11rem * var(--fontScale));
+  background-color: var(--commonWhite);
+  mask-size: contain;
+  mask-position: center;
+  mask-repeat: no-repeat;
+}
+
+.sortIconDescending {
+  transform: rotate(180deg);
+}
+
+.headerBorder {
+  height: 3rem;
+  margin: 0 0 4rem;
+  background-image: linear-gradient(90deg, var(--gradientHighlightEnd), var(--gradientHighlightStart));
+}
+
+// ---- Detail tabs ---------------------------------------------------------------------------------
+
+.tabBar {
+  display: flex;
+  flex-direction: row;
+  gap: 6rem;
+  margin-top: 6rem;
+  // Reach past .detail's 15rem side padding so the underline spans the panel; tabs keep their inset.
+  margin-left: -15rem;
+  margin-right: -15rem;
+  padding-left: 15rem;
+  padding-right: 15rem;
+  border-bottom-width: 3px;
+  border-bottom-style: solid;
+  border-bottom-color: var(--accentColorNormal);
+}
+
+.tab {
+  flex: 1;
+  padding: 6rem 0;
+  text-align: center;
+  font-size: var(--fontSizeS);
+  color: rgba(255, 255, 255, 0.65);
+  background-color: rgba(255, 255, 255, 0.06);
+  border-top-left-radius: var(--panelRadiusInner);
+  border-top-right-radius: var(--panelRadiusInner);
+  cursor: pointer;
+}
+
+.tab:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+.tabActive,
+.tabActive:hover {
+  color: #ffffff;
+  background-color: var(--accentColorNormal);
+}
+
+.tabBody {
+  display: flex;
+  flex-direction: column;
+  padding-top: 10rem;
+  min-height: 150rem;
+}
+
+// ---- Figures ------------------------------------------------------------------------------------
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 4rem;
+}
+
+.fact {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 3rem 0;
+  font-size: var(--fontSizeS);
+}
+
+.factLabel {
+  flex: 1;
+  min-width: 0;
+}
+
+.factValue {
+  font-weight: bold;
+}
+
+.factWarn {
+  color: #f0626c;
+}
+
+.serviceTable {
+  display: flex;
+  flex-direction: column;
+}
+
+.serviceHead,
+.serviceRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12rem;
+  padding: 4rem 6rem;
+  font-size: var(--fontSizeS);
+}
+
+.serviceHead {
+  font-weight: bold;
+  border-bottom-width: 2px;
+  border-bottom-style: solid;
+  border-bottom-color: rgba(255, 255, 255, 0.2);
+}
+
+.serviceNum {
+  width: 130rem;
+  flex-shrink: 0;
+  text-align: center;
+}
+
+.policyList {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 6rem;
+}
+
+.policyChip {
+  padding: 4rem 10rem;
+  border-radius: 99rem;
+  background-color: rgba(255, 255, 255, 0.1);
+  font-size: var(--fontSizeS);
 }

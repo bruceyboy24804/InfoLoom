@@ -27,7 +27,9 @@ namespace InfoLoomTwo.Systems.LeisureData
         public const int IndexHappinessX10 = 259;  // sum of the leisure happiness effect * 10
         public const int IndexWellbeingThreshold = 260;
         public const int IndexCounterThreshold = 261;
-        public const int ResultsLength = 262;
+        public const int IndexCurveStart = 262;     // [262 + w] = leisure happiness effect * 100 at wellbeing w (0..225), from the game curve
+        public const int CurveSamples = 15 * 15 + 1;
+        public const int ResultsLength = IndexCurveStart + CurveSamples;
 
         [BurstCompile]
         private partial struct LeisureJob : IJobEntity
@@ -145,6 +147,8 @@ namespace InfoLoomTwo.Systems.LeisureData
             LeisureConfigData config = m_ConfigQuery.GetSingleton<LeisureConfigData>();
             m_Results[IndexWellbeingThreshold] = config.m_LeisureWellbeingThreshold;
             m_Results[IndexCounterThreshold] = config.m_LeisureCounterSeekThreshold;
+            for (int w = 0; w < CurveSamples; w++)
+                m_Results[IndexCurveStart + w] = (int)System.Math.Round(config.m_LeisureWellbeingCurve.Evaluate(w) * 100f);
 
             LeisureJob job = new LeisureJob
             {

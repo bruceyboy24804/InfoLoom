@@ -87,6 +87,8 @@ export const DistrictOverviewOpen = bindValue<boolean>(mod.id, 'DistrictOverview
 export const SetDistrictOverviewOpen = (open: boolean) => trigger(mod.id, 'DistrictOverviewOpen', open);
 export const DistrictOverviewData = new OneWayBinding<number[]>('DistrictOverviewData', []);
 export const DistrictOverviewNames = new OneWayBinding<string[]>('DistrictOverviewNames', []);
+export const DistrictOverviewPolicies = new OneWayBinding<string[]>('DistrictOverviewPolicies', []);
+export const DistrictOverviewServiceNames = new OneWayBinding<string[]>('DistrictOverviewServiceNames', []);
 
 export const WorkforceData = new OneWayBinding<workforceInfo[]>('WorkforceData', []);
 export const WorkplacesData = new OneWayBinding<workplacesInfo[]>('WorkplacesData', []);

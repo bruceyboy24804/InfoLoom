@@ -2,10 +2,8 @@
 import { bindValue, trigger, useValue } from 'cs2/api';
 import { DraggablePanelProps, Panel } from 'cs2/ui';
 import { Chart } from 'chart.js';
-import { SankeyController, Flow } from 'chartjs-chart-sankey';
+import '../sankeySetup';
 import styles from './workforcePipelineSankey.module.scss';
-
-Chart.register(SankeyController, Flow);
 
 // ── Bindings ─────────────────────────────────────────────────────────────────
 interface WorkforcePipelineData {

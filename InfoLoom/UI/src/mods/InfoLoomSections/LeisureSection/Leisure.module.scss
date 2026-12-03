@@ -1,7 +1,7 @@
 // Styled after the Workplaces / Workforce panels: game style variables, accent-underlined header rows,
 // fixed-width columns, a rounded colour square beside each label.
 .panel {
-  width: 520rem;
+  width: 680rem;
   display: flex;
   flex-direction: column;
   background-color: var(--panelColorDark);
@@ -22,7 +22,104 @@
 
 // Same cap the Demographics panel uses, so an opened detail grid scrolls instead of growing the panel.
 .scrollable {
-  max-height: calc(100vh - 250px);
+  max-height: 420rem;
+}
+
+// Compact summary strip: headline, happiness badge, stacked band bar.
+.summary {
+  padding: 6rem 15rem 10rem 15rem;
+}
+
+.summaryTop {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.effectBadge {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 120%;
+  font-weight: bold;
+}
+
+.effectLabel {
+  font-size: 55%;
+  font-weight: normal;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.stackBar {
+  display: flex;
+  flex-direction: row;
+  height: 12rem;
+  margin-top: 8rem;
+  border-radius: 3rem;
+  overflow: hidden;
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.stackSegment {
+  height: 100%;
+}
+
+.stackLegend {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  margin-top: 6rem;
+  font-size: var(--fontSizeXS);
+}
+
+.stackLegendItem {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  width: 50%;
+  padding: 2rem 0;
+}
+
+.stackLegendValue {
+  flex: 1;
+  text-align: right;
+  margin-left: 6rem;
+  margin-right: 12rem;
+  opacity: 0.7;
+}
+
+// Tabs are plain divs (no <select>, which crashes Cohtml).
+.tabBar {
+  display: flex;
+  flex-direction: row;
+  border-bottom-width: 3px;
+  border-bottom-style: solid;
+  border-bottom-color: var(--accentColorNormal);
+  padding: 0 12rem;
+  gap: 6rem;
+}
+
+.tab {
+  flex: 1;
+  background-color: rgba(255, 255, 255, 0.06);
+  padding: 6rem 0;
+  text-align: center;
+  font-size: var(--fontSizeS);
+  color: rgba(255, 255, 255, 0.65);
+  cursor: pointer;
+  border-top-left-radius: var(--panelRadiusInner);
+  border-top-right-radius: var(--panelRadiusInner);
+}
+
+.tab:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+.tabActive,
+.tabActive:hover {
+  color: #ffffff;
+  background-color: var(--accentColorNormal);
 }
 
 .toggleContainer {
@@ -42,7 +139,7 @@
   flex-direction: row;
   flex-wrap: wrap;
   align-items: baseline;
-  font-size: 140%;
+  font-size: 115%;
   line-height: 1.25;
 }
 
@@ -203,9 +300,18 @@
   stroke-dasharray: 4 3;
 }
 
+.histogramHolder {
+  width: 100%;
+}
+
 .svgText {
   fill: rgba(255, 255, 255, 0.65);
   font-size: 10rem;
+}
+
+.svgValue {
+  font-size: 13rem;
+  font-weight: bold;
 }
 
 .svgTextStrong {
@@ -280,23 +386,123 @@
   flex-direction: column;
 }
 
+// Header and body rows share the column spacing: 24rem between columns, 15rem at each edge.
+.venueHeaderRow,
+.venueRow {
+  gap: 16rem;
+  padding-left: 15rem;
+  padding-right: 15rem;
+}
+
+// Header styled after vanilla's Recreation table (index.css .header-cell / .sort-button / .park-table-header-border).
+.venueHeaderRow {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  padding-top: 8rem;
+}
+
+.venueHeaderCell {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  height: calc(26rem * var(--fontScale));
+  padding-left: 8rem;
+  white-space: nowrap;
+  color: var(--commonWhite);
+  background-color: var(--commonHalfTransparentGray);
+  text-transform: uppercase;
+  font-size: 12rem;
+  font-weight: bold;
+  text-align: left;
+  border-top-left-radius: 6rem;
+  border-top-right-radius: 6rem;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.venueHeaderCell:hover {
+  background-color: var(--commonGray);
+}
+
+.venueHeaderCellActive,
+.venueHeaderCellActive:hover {
+  background-color: var(--commonCyan);
+}
+
+.venueHeaderLabel {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.venueSortButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: calc(22rem * var(--fontScale));
+  height: 100%;
+  background-color: var(--commonHalfTransparentGray);
+  border-top-right-radius: 6rem;
+}
+
+.venueSortIcon {
+  width: calc(11rem * var(--fontScale));
+  height: calc(11rem * var(--fontScale));
+  background-color: var(--commonWhite);
+  mask-size: contain;
+  mask-position: center;
+  mask-repeat: no-repeat;
+}
+
+.venueSortIconDescending {
+  transform: rotate(180deg);
+}
+
+.venueHeaderBorder {
+  height: 3rem;
+  margin: 0 0 4rem;
+  background-image: linear-gradient(90deg, var(--gradientHighlightEnd), var(--gradientHighlightStart));
+}
+
 .venueRow {
   display: flex;
   flex-direction: row;
   align-items: center;
-  padding: 6rem 0;
+  padding-top: 8rem;
+  padding-bottom: 8rem;
   font-size: var(--fontSizeS);
 }
 
 .venueNameCol {
-  width: 170rem;
-  margin-left: 15rem;
+  flex: 1;
+  flex-basis: 0;
+  min-width: 0;
+  overflow: hidden;
   text-align: left;
   font-size: var(--fontSizeS);
 }
 
-.venueCol {
+// Name and Kind split the space left by the fixed columns evenly; long text wraps.
+.venueKindCol {
+  flex: 1;
+  flex-basis: 0;
+  min-width: 0;
+  font-size: var(--fontSizeS);
+}
+
+// Efficiency, centred in its column (the header tile keeps its label left-aligned).
+.venueStatusCol {
   width: 110rem;
+  flex-shrink: 0;
+  text-align: center;
+  font-size: var(--fontSizeS);
+}
+
+.venueCol {
+  width: 130rem;
+  flex-shrink: 0;
   text-align: left;
   font-size: var(--fontSizeS);
   display: flex;
@@ -308,7 +514,7 @@
 }
 
 .meter {
-  width: 90rem;
+  width: 100%;
   height: 7rem;
   border-radius: 3rem;
   background-color: rgba(255, 255, 255, 0.12);
@@ -378,4 +584,42 @@
 
 .starOff {
   opacity: 0.25;
+}
+
+// Body cells start where the header labels do (the tiles' 8rem left padding).
+.venueNameCol,
+.venueKindCol,
+.venueCol,
+.venueStatusCol {
+  padding-left: 8rem;
+}
+
+// Equal padding on the right so the busy meter and efficiency value sit centred in their columns.
+.venueCol,
+.venueStatusCol {
+  padding-right: 8rem;
+}
+
+// Header tiles share the column classes above (for widths), so their layout must come after them to win.
+.venueHeaderCell {
+  display: flex;
+  padding-right: 0;
+  flex-direction: row;
+  align-items: center;
+  text-align: left;
+}
+
+.venueHeaderLabel {
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+
+// Alternating row shading, the same tint vanilla's transport line list uses on even rows.
+.venueRowAlt {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.venueRow:hover {
+  background-color: rgba(255, 255, 255, 0.1);
 }

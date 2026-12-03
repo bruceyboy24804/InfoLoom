@@ -8,6 +8,7 @@ using Game.Areas;
 using Game.Buildings;
 using Game.Citizens;
 using Game.Common;
+using Game.Companies;
 using Game.Prefabs;
 using Game.Simulation;
 using Game.Tools;
@@ -90,7 +91,9 @@ namespace InfoLoomTwo.Systems.LeisureData
 
         public override int GetUpdateInterval(SystemUpdatePhase phase)
         {
-            return 512;
+            // 4096 frames is about every 22 in-game minutes. At 512 the venue table re-sorted under the cursor
+            // several times a second at high speed. Opening the panel still recalculates immediately.
+            return 4096;
         }
 
         protected override void OnUpdate()
@@ -158,11 +161,24 @@ namespace InfoLoomTwo.Systems.LeisureData
                 data[o + VenueEfficiency] = shown[i].Efficiency;
                 data[o + VenueType] = shown[i].Type;
                 data[o + VenueCategory] = shown[i].Category;
-                names[i] = m_NameSystem.GetRenderedLabelName(shown[i].Entity);
+                names[i] = GetVenueName(shown[i].Entity);
             }
             TypeVisitors = types;
             VenueData = data;
             VenueNames = names;
+        }
+
+        /// <summary>
+        /// A commercial provider is a company with no localized name of its own, so naming it directly gives the
+        /// raw "Assets.NAME[...]" key. Use its brand (what vanilla shows), then the building it rents, then itself.
+        /// </summary>
+        private string GetVenueName(Entity provider)
+        {
+            if (EntityManager.TryGetComponent(provider, out CompanyData company) && company.m_Brand != Entity.Null)
+                return m_NameSystem.GetRenderedLabelName(company.m_Brand);
+            if (EntityManager.TryGetComponent(provider, out PropertyRenter renter) && renter.m_Property != Entity.Null)
+                return m_NameSystem.GetRenderedLabelName(renter.m_Property);
+            return m_NameSystem.GetRenderedLabelName(provider);
         }
 
         private float GetEfficiency(Entity provider)
