@@ -468,8 +468,9 @@ namespace InfoLoomTwo.Systems.IndustrialSystems.IndustrialDemandData
             var jobData = job;
 
             Dependency =
-                jobData.Schedule(JobUtils.CombineDependencies(Dependency, indChunksHandle, storChunksHandle,
-                    procChunksHandle));
+                jobData.Schedule(JobHandle.CombineDependencies(
+                    JobUtils.CombineDependencies(Dependency, indChunksHandle, storChunksHandle, procChunksHandle),
+                    JobUtils.CombineDependencies(companyDeps, employDeps, resourceDemandDeps, buildingDemandDeps)));
 
             m_CountHouseholdDataSystem.AddHouseholdDataReader(Dependency);
             m_ResourceSystem.AddPrefabsReader(Dependency);
