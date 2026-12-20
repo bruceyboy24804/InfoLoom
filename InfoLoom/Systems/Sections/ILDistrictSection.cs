@@ -462,6 +462,8 @@ namespace InfoLoomTwo.Systems.Sections
         protected override void OnUpdate()
         {
             visible = Visible();
+            if (!visible) return;
+
             // Property counting job
 
             var resCounter = new NativeCounter(Allocator.TempJob);
@@ -627,8 +629,8 @@ namespace InfoLoomTwo.Systems.Sections
             // Schedule jobs with explicit dependencies for maximum parallelization
             // All building jobs can run in parallel, then citizen job depends on all of them
             var propertyHandle = propertyJob.ScheduleParallel(buildingQuery, Dependency);
-            var landValueHandle = landValueJob.ScheduleParallel(buildingQuery, Dependency);
-            var buildingLevelHandle = buildingLevelJob.ScheduleParallel(buildingQuery, Dependency);
+            var landValueHandle = landValueJob.Schedule(buildingQuery, Dependency);
+            var buildingLevelHandle = buildingLevelJob.Schedule(buildingQuery, Dependency);
             var capacityHandle = capacityJob.ScheduleParallel(buildingQuery, Dependency);
             var studentsHandle = studentsJob.ScheduleParallel(buildingQuery, Dependency);
 
@@ -824,7 +826,7 @@ namespace InfoLoomTwo.Systems.Sections
                     }
                 }
 
-                // Atomic write at the end
+                // Plain additions, so this job must not be scheduled in parallel
                 if (count > 0f)
                 {
                     m_Results[0] += sumLandValue;
@@ -883,7 +885,7 @@ namespace InfoLoomTwo.Systems.Sections
                     }
                 }
 
-                // Atomic write at the end
+                // Plain additions, so this job must not be scheduled in parallel
                 if (count > 0)
                 {
                     m_Results[0] += sumLevels;
